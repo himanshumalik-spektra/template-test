@@ -22,6 +22,8 @@
                       next sign-in or 30-minute trigger. Only one copy runs at a time.
       Errors that a retry cannot fix (marked PERMANENT) stop the retries and remove the task.
 
+    - CloudLabs deployment status: psscript-01.ps1 sets "Pending" (CloudlabsManualAgent setStatus);
+      this script sets "Successful" when the hub is ready, or "Failed" on an error retrying cannot fix.
     - Status:  C:\Users\Public\Desktop\FinOpsHub.txt (progress, then cluster URI and database names)
     - Log:     C:\WindowsAzure\Logs\CloudLabsLogonTask-FinOpsHub.txt
     - Done:    C:\LabFiles\FinOpsHub.done (then the task unregisters itself)
@@ -82,6 +84,24 @@ function Write-Step([string] $Message)
     Write-Host ""
     Write-Host ("[{0:HH:mm:ss}] {1}" -f (Get-Date), $Message) -ForegroundColor Cyan
     Set-Status ("FinOps hub setup is IN PROGRESS (usually 20-40 minutes).`r`n`r`nCurrent step: {0}`r`nUpdated     : {1:yyyy-MM-dd HH:mm:ss}" -f $Message, (Get-Date))
+}
+
+# Reports the lab's deployment status to the CloudLabs agent. Same files as SetDeploymentStatus /
+# "CloudlabsManualAgent setStatus" in cloudlabs-windows-functions.ps1 (that file is not on this path).
+function Set-CloudLabsDeploymentStatus([string] $Status, [string] $Message)
+{
+    $sample = "C:\WindowsAzure\Logs\status-sample.txt"
+    if (-not (Test-Path $sample)) { Write-Warning "$sample not found; deployment status not reported."; return }
+    try
+    {
+        # The file is JSON: keep the message to one line without quotes or backslashes.
+        $Message = ($Message -replace '[\r\n]+', ' ' -replace '["\\]', "'").Trim()
+        if ($Message.Length -gt 400) { $Message = $Message.Substring(0, 400) }
+        $text = (Get-Content -Path $sample -Raw).Replace("ReplaceStatus", $Status).Replace("ReplaceMessage", $Message)
+        Set-Content -Path "C:\WindowsAzure\Logs\validationstatus.txt" -Value $text
+        Write-Host "  CloudLabs deployment status: $Status"
+    }
+    catch { Write-Warning "Could not write the deployment status: $($_.Exception.Message)" }
 }
 
 function Remove-SetupTask
@@ -507,7 +527,8 @@ try
 
     if (Test-Path $DoneMarker)
     {
-        Write-Step "FinOps hub already set up ($DoneMarker exists). Nothing to do."
+        Write-Host "FinOps hub already set up ($DoneMarker exists). Nothing to do."   # not Write-Step: keep the hub details on the desktop
+        Set-CloudLabsDeploymentStatus "Successful" "Post deployment completed: FinOps hub is ready"
         Remove-SetupTask
         return
     }
@@ -519,6 +540,7 @@ try
             Write-Host ""
             Write-Host "=== Setup run $run of $MaxRunAttempts ===" -ForegroundColor Yellow
             Invoke-FinOpsHubSetup
+            Set-CloudLabsDeploymentStatus "Successful" "Post deployment completed: FinOps hub is ready"
             Remove-SetupTask
             break
         }
@@ -532,6 +554,7 @@ try
             if ($message.StartsWith($Permanent))
             {
                 Set-Status ("FinOps hub setup FAILED and will not retry.`r`n`r`nReason: {0}`r`nLog   : {1}" -f $message.Substring($Permanent.Length), $LogFile)
+                Set-CloudLabsDeploymentStatus "Failed" ("FinOps hub setup failed: " + $message.Substring($Permanent.Length))
                 Remove-SetupTask
                 break
             }

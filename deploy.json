@@ -40,26 +40,15 @@
     }
   },
   "variables": {
-    "scripturl": "https://experienceazure.blob.core.windows.net/templates/gps-sandbox/Implement-Agent-365-to-observe/scripts/psscript-01.ps1",
-    "logonTaskScriptUrl": "https://experienceazure.blob.core.windows.net/templates/gps-sandbox/Implement-Agent-365-to-observe/scripts/Setup-FinOpsHub.ps1",
-    "gitHubProvisioningScriptUrl": "https://experienceazure.blob.core.windows.net/templates/cloudlabs-common/Request-GitHubProvisioning.ps1",
     "gitHubProvisioningApi": "https://ghemuprov-s7smlia4k3zoq.azurewebsites.net/api",
-    "userdata": "[concat('$url = \"', variables('scripturl'),'\"; $arg = \"', variables('arg'), '\"')]",
-    "arg": "[concat(variables('arg1'),variables('arg2'),variables('arg3'),variables('arg4'),variables('arg5'),variables('arg6'),variables('arg7'))]",
-    "arg1": "[concat(' -AzureUserName ', parameters('AzureUserName'), ' -AzurePassword ', parameters('AzurePassword'))]",
-    "arg2": "[concat(' -AzureTenantID ', variables('AzureTenantID'), ' -AzureSubscriptionID ', variables('AzureSubscriptionID'))]",
-    "arg3": "[concat(' -ODLID ', parameters('ODLID'), ' -DeploymentID ', parameters('DeploymentID'))]",
-    "arg4": "[concat(' -vmAdminUsername ', parameters('adminUsername'), ' -vmAdminPassword ', parameters('adminPassword'))]",
-    "arg5": "[concat(' -trainerUserName ', parameters('trainerUserName'), ' -trainerUserPassword ', parameters('trainerUserPassword'))]",
-    "arg6": "[concat(' -LogonTaskScriptUrl ', variables('logonTaskScriptUrl'))]",
-    "arg7": "[concat(' -GitHubProvisioningApi ', variables('gitHubProvisioningApi'), ' -GitHubProvisioningScriptUrl ', variables('gitHubProvisioningScriptUrl'))]",
+    "cloudlabsCommon": "[concat(' -AzureUserName ', parameters('AzureUserName'), ' -AzurePassword ', parameters('AzurePassword'), ' -AzureTenantID ', variables('AzureTenantID'), ' -AzureSubscriptionID ', variables('AzureSubscriptionID'), ' -ODLID ', parameters('ODLID'), ' -DeploymentID ', parameters('DeploymentID'), ' -adminPassword ', parameters('adminPassword'), ' -GitHubProvisioningApi ', variables('gitHubProvisioningApi'))]",
+    "Enable-CloudLabsEmbeddedShadow": "[concat(' -vmAdminUsername ', parameters('adminUsername'), ' -trainerUserName ', parameters('trainerUserName'), ' -trainerUserPassword ', parameters('trainerUserPassword'))]",
     "gitHubUserName": "[concat(replace(split(parameters('azureUserName'), '@')[0], '_', '-'), '_clabs')]",
     "vmIdentityRoleDefinitionId": "8e3af657-a8ff-443c-a75c-2fe8c4bcb635",
     "vmIdentityRoleAssignmentName": "[guid(subscription().id, variables('LabVMName'), variables('vmIdentityRoleDefinitionId'))]",
     "AzureTenantID": "[subscription().tenantId]",
     "AzureSubscriptionID": "[subscription().subscriptionId]",
     "location": "[resourceGroup().location]",
-    "rgName": "[resourceGroup().name]",
     "LabVMName": "[concat('labvm-',parameters('DeploymentID'))]",
     "networkInterfaceName": "[concat(variables('LabVMName'), '-nic')]",
     "publicIpAddressName": "[concat(variables('LabVMName'), '-pip')]",
@@ -73,18 +62,13 @@
     {
       "name": "[variables('LabVMName')]",
       "type": "Microsoft.Compute/virtualMachines",
-      "apiVersion": "2022-11-01",
+      "apiVersion": "2024-11-01",
       "location": "[resourceGroup().location]",
       "dependsOn": [
         "[concat('Microsoft.Network/networkInterfaces/', variables('networkInterfaceName'))]"
       ],
       "identity": {
         "type": "SystemAssigned"
-      },
-      "plan": {
-        "name": "win2019",
-        "publisher": "spektra",
-        "product": "cloudlabs-windows-jumpvm"
       },
       "properties": {
         "osProfile": {
@@ -100,20 +84,19 @@
         },
         "storageProfile": {
           "imageReference": {
-            "publisher": "Spektra",
-            "offer": "cloudlabs-windows-jumpvm",
-            "sku": "win2019",
+            "publisher": "MicrosoftWindowsServer",
+            "offer": "WindowsServer",
+            "sku": "2022-datacenter-azure-edition",
             "version": "latest"
           },
           "osDisk": {
-            "Name": "[concat(variables('LabVMName'),'-osdisk')]",
-            "createOption": "fromImage",
+            "name": "[concat(variables('LabVMName'),'-osdisk')]",
+            "createOption": "FromImage",
             "managedDisk": {
               "storageAccountType": "Premium_LRS"
             }
           },
-          "dataDisks": [
-          ]
+          "dataDisks": []
         },
         "networkProfile": {
           "networkInterfaces": [
@@ -121,9 +104,37 @@
               "id": "[resourceId('Microsoft.Network/networkInterfaces', variables('networkInterfaceName'))]"
             }
           ]
-        },
-        "userData": "[base64(variables('userdata'))]"
-      }
+        }
+      },
+      "resources": [
+        {
+          "comments": "Runs psscript-01.ps1 (same method as the CloudLabs GitHub labs). The extension downloads every fileUris entry, keeping its path below the container, so psscript-01.ps1 finds the shared files in cloudlabs-common\\ and Setup-FinOpsHub.ps1 next to itself. The command, with its passwords, is in protectedSettings (encrypted).",
+          "type": "extensions",
+          "name": "vmExtension",
+          "apiVersion": "2024-11-01",
+          "location": "[resourceGroup().location]",
+          "dependsOn": [
+            "[concat('Microsoft.Compute/virtualMachines/', variables('LabVMName'))]"
+          ],
+          "properties": {
+            "publisher": "Microsoft.Compute",
+            "type": "CustomScriptExtension",
+            "typeHandlerVersion": "1.8",
+            "autoUpgradeMinorVersion": true,
+            "settings": {
+              "fileUris": [
+                "https://raw.githubusercontent.com/himanshumalik-spektra/template-test/refs/heads/main/psscript.ps1",
+                "https://raw.githubusercontent.com/himanshumalik-spektra/template-test/refs/heads/main/Setup-FinOpsHub.ps1",
+                "https://experienceazure.blob.core.windows.net/templates/cloudlabs-common/cloudlabs-windows-functions.ps1",
+                "https://experienceazure.blob.core.windows.net/templates/cloudlabs-common/Request-GitHubProvisioning.ps1"
+              ]
+            },
+            "protectedSettings": {
+              "commandToExecute": "[concat('powershell.exe -ExecutionPolicy Unrestricted -File gps-sandbox/Implement-Agent-365-to-observe/scripts/psscript-01.ps1', variables('cloudlabsCommon'), variables('Enable-CloudLabsEmbeddedShadow'))]"
+            }
+          }
+        }
+      ]
     },
     {
       "comments": "Gives the VM's managed identity Owner on the lab subscription, so the Setup-FinOpsHub logon task can sign in with Connect-AzAccount -Identity (no App ID or secret). Subscription scope is needed to register resource providers. The logon task removes this assignment once the hub is set up.",
@@ -142,7 +153,7 @@
         },
         "parameters": {
           "principalId": {
-            "value": "[reference(resourceId('Microsoft.Compute/virtualMachines', variables('LabVMName')), '2022-11-01', 'full').identity.principalId]"
+            "value": "[reference(resourceId('Microsoft.Compute/virtualMachines', variables('LabVMName')), '2024-11-01', 'full').identity.principalId]"
           },
           "roleDefinitionId": {
             "value": "[variables('vmIdentityRoleDefinitionId')]"
@@ -190,14 +201,14 @@
       ],
       "properties": {
         "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'acdd72a7-3385-48ef-bd42-f606fba81ae7')]",
-        "principalId": "[reference(resourceId('Microsoft.Compute/virtualMachines', variables('LabVMName')), '2022-11-01', 'full').identity.principalId]",
+        "principalId": "[reference(resourceId('Microsoft.Compute/virtualMachines', variables('LabVMName')), '2024-11-01', 'full').identity.principalId]",
         "principalType": "ServicePrincipal"
       }
     },
     {
       "name": "[variables('virtualNetworkName')]",
       "type": "Microsoft.Network/virtualNetworks",
-      "apiVersion": "2022-09-01",
+      "apiVersion": "2024-07-01",
       "location": "[resourceGroup().location]",
       "properties": {
         "addressSpace": {
@@ -218,7 +229,7 @@
     {
       "name": "[variables('networkInterfaceName')]",
       "type": "Microsoft.Network/networkInterfaces",
-      "apiVersion": "2022-09-01",
+      "apiVersion": "2024-07-01",
       "location": "[resourceGroup().location]",
       "dependsOn": [
         "[concat('Microsoft.Network/virtualNetworks/', variables('virtualNetworkName'))]",
@@ -248,7 +259,7 @@
     {
       "name": "[variables('publicIpAddressName')]",
       "type": "Microsoft.Network/publicIPAddresses",
-      "apiVersion": "2022-09-01",
+      "apiVersion": "2024-05-01",
       "comments": "Public IP",
       "location": "[resourceGroup().location]",
       "sku": {
@@ -267,7 +278,7 @@
     {
       "name": "[variables('networkSecurityGroupName')]",
       "type": "Microsoft.Network/networkSecurityGroups",
-      "apiVersion": "2022-09-01",
+      "apiVersion": "2024-07-01",
       "location": "[resourceGroup().location]",
       "properties": {
         "securityRules": [
@@ -306,7 +317,7 @@
       "value": "[reference(resourceId('Microsoft.Network/publicIPAddresses',variables('publicIpAddressName'))).dnsSettings.fqdn]"
     },
     "Trainer Password": {
-      "type": "String",
+      "type": "string",
       "value": "[parameters('trainerUserPassword')]"
     },
     "Region": {

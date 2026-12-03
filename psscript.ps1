@@ -2,149 +2,97 @@ Param (
     [Parameter(Mandatory = $true)]
     [string]
     $AzureUserName,
-
     [string]
     $AzurePassword,
-
     [string]
     $AzureTenantID,
-
     [string]
     $AzureSubscriptionID,
-
     [string]
     $ODLID,
-
     [string]
     $DeploymentID,
-
     [string]
     $vmAdminUsername,
-
     [string]
-    $vmAdminPassword,
-
+    $adminPassword,
     [string]
     $trainerUserName,
-
     [string]
     $trainerUserPassword,
-
-    # Setup-FinOpsHub.ps1 location, passed in by deploy-01.json (variable logonTaskScriptUrl)
+    # GitHub EMU provisioning service (deploy-01.json variable gitHubProvisioningApi)
     [string]
-    $LogonTaskScriptUrl,
-
-    # GitHub EMU provisioning service, passed in by deploy-01.json (variable gitHubProvisioningApi)
-    [string]
-    $GitHubProvisioningApi,
-
-    # Request-GitHubProvisioning.ps1 location, passed in by deploy-01.json (variable gitHubProvisioningScriptUrl)
-    [string]
-    $GitHubProvisioningScriptUrl
+    $GitHubProvisioningApi
 )
 
 Start-Transcript -Path C:\WindowsAzure\Logs\CloudLabsCustomScriptExtension.txt -Append
 [Net.ServicePointManager]::SecurityProtocol = "tls12, tls11, tls"
 
-# Credentials file on the desktop
-Function CreateCredFile($AzureUserName, $AzurePassword, $AzureTenantID, $AzureSubscriptionID, $DeploymentID)
-{
-    New-Item -ItemType directory -Path C:\LabFiles -Force | Out-Null
+# Import Common Functions
+# The Custom Script Extension downloads every fileUris entry keeping its path below the container:
+#   <working dir>\cloudlabs-common\cloudlabs-windows-functions.ps1
+#   <working dir>\cloudlabs-common\Request-GitHubProvisioning.ps1
+#   <working dir>\<labScriptsFolder>\psscript-01.ps1 and Setup-FinOpsHub.ps1   ($PSScriptRoot)
+$path = pwd
+$path = $path.Path
 
-    $WebClient = New-Object System.Net.WebClient
-    $WebClient.DownloadFile("https://experienceazure.blob.core.windows.net/templates/cloudlabs-common/AzureCreds.txt","C:\LabFiles\AzureCreds.txt")
-    $WebClient.DownloadFile("https://experienceazure.blob.core.windows.net/templates/cloudlabs-common/AzureCreds.ps1","C:\LabFiles\AzureCreds.ps1")
+$commonscriptpath = "$path" + "\cloudlabs-common\cloudlabs-windows-functions.ps1"
+. $commonscriptpath
 
-    foreach ($file in "C:\LabFiles\AzureCreds.txt", "C:\LabFiles\AzureCreds.ps1")
-    {
-        (Get-Content -Path $file) |
-            ForEach-Object {
-                $_ -Replace "AzureUserNameValue", "$AzureUserName" `
-                   -Replace "AzurePasswordValue", "$AzurePassword" `
-                   -Replace "AzureTenantIDValue", "$AzureTenantID" `
-                   -Replace "AzureSubscriptionIDValue", "$AzureSubscriptionID" `
-                   -Replace "DeploymentIDValue", "$DeploymentID"
-            } | Set-Content -Path $file
-    }
-
-    Copy-Item "C:\LabFiles\AzureCreds.txt" -Destination "C:\Users\Public\Desktop"
-}
+# Run Imported functions from cloudlabs-windows-functions.ps1
+WindowsServerCommon
 CreateCredFile $AzureUserName $AzurePassword $AzureTenantID $AzureSubscriptionID $DeploymentID
+Enable-CloudLabsEmbeddedShadow $vmAdminUsername $trainerUserName $trainerUserPassword
 
-# GitHub EMU access for the attendee (same method as the CloudLabs GitHub labs).
-# The VM holds no secret and names no attendee or tier: the provisioning service reads them from
-# this lab's ARM deployment, using the VM's own managed-identity token (Reader on the resource
-# group, granted in deploy-01.json). Runs as a SYSTEM startup task, retries until the Reader role
-# has propagated, and exits at once on later boots. Writes GitHubUserName / GitHubSignIn to
-# C:\LabFiles\AzureCreds.txt and the desktop copy, so it runs after CreateCredFile.
-Function RegisterGitHubProvisioningTask
-{
-    $folder = "C:\Packages\github-emu-provisioner"
-    New-Item -ItemType Directory -Path $folder -Force | Out-Null
+# GitHub EMU provisioning (same as the CloudLabs GitHub labs). The VM holds no secret and names no
+# attendee or tier: the provisioning service reads them from this lab's ARM deployment, using the
+# VM's own managed-identity token (Reader on the resource group, granted in deploy-01.json). Runs as
+# a SYSTEM startup task, retries until the Reader role has propagated, and exits at once on later
+# boots. Writes GitHubUserName / GitHubSignIn to C:\LabFiles\AzureCreds.txt and the desktop copy.
+New-Item -ItemType Directory -Path 'C:\Packages\github-emu-provisioner' -Force | Out-Null
+Copy-Item "$path\cloudlabs-common\Request-GitHubProvisioning.ps1" 'C:\Packages\github-emu-provisioner\' -Force
+$ghArgs = "-ExecutionPolicy Bypass -NoProfile -File C:\Packages\github-emu-provisioner\Request-GitHubProvisioning.ps1 -ApiBaseUrl $GitHubProvisioningApi -DeploymentId $DeploymentID -LabName $ODLID"
+$ghAction = New-ScheduledTaskAction -Execute 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe' -Argument $ghArgs
+$ghPrincipal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+Register-ScheduledTask -TaskName 'GitHubProvisioning' -Action $ghAction -Trigger (New-ScheduledTaskTrigger -AtStartup) -Principal $ghPrincipal -Force | Out-Null
+# Start it now as well: the platform deletes the deployment record minutes after the lab deploys,
+# often before the reboot completes, and the service reads the attendee from that record.
+Start-ScheduledTask -TaskName 'GitHubProvisioning'
 
-    $WebClient = New-Object System.Net.WebClient
-    $WebClient.DownloadFile($GitHubProvisioningScriptUrl, "$folder\Request-GitHubProvisioning.ps1")
+# Use the common function to install the required files for the cloudlabsagent service
+CloudlabsManualAgent Install
 
-    $ghArgs      = "-ExecutionPolicy Bypass -NoProfile -File $folder\Request-GitHubProvisioning.ps1 -ApiBaseUrl $GitHubProvisioningApi -DeploymentId $DeploymentID -LabName $ODLID"
-    $ghAction    = New-ScheduledTaskAction -Execute "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument $ghArgs
-    $ghPrincipal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
-    Register-ScheduledTask -TaskName "GitHubProvisioning" -Action $ghAction -Trigger (New-ScheduledTaskTrigger -AtStartup) -Principal $ghPrincipal -Force | Out-Null
+# Installing Pre-requisites
+InstallModernVmValidator
 
-    # Start it now as well: the platform deletes the deployment record minutes after the lab
-    # deploys, often before the reboot at the end of this script completes, and the service reads
-    # the attendee from that record.
-    Start-ScheduledTask -TaskName "GitHubProvisioning"
-}
-RegisterGitHubProvisioningTask
+# FinOps hub logon task (Setup-FinOpsHub.ps1, downloaded next to this script by the extension).
+# Starts at sign-in of the VM admin and every 30 minutes while signed in, until the hub is set up;
+# it then reports Successful to the CloudLabs agent and unregisters itself.
+Copy-Item "$PSScriptRoot\Setup-FinOpsHub.ps1" -Destination "C:\LabFiles\Setup-FinOpsHub.ps1" -Force
 
-# Shadow (trainer) access
-Function updateVMShadowFile
-{
-    $drivepath = "C:\Users\Public\Documents"
-    (Get-Content -Path "$drivepath\Shadow.ps1") | ForEach-Object {$_ -Replace "vmAdminUsernameValue", "$vmAdminUsername"} | Set-Content -Path "$drivepath\Shadow.ps1"
-    net user $trainerUserName $trainerUserPassword
-}
-updateVMShadowFile
+$User   = "$($env:ComputerName)\$vmAdminUsername"
+$Action = New-ScheduledTaskAction -Execute "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument "-ExecutionPolicy Bypass -File C:\LabFiles\Setup-FinOpsHub.ps1"
+$Triggers = @(
+    (New-ScheduledTaskTrigger -AtLogOn -User $User),
+    (New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(10) -RepetitionInterval (New-TimeSpan -Minutes 30) -RepetitionDuration (New-TimeSpan -Days 7))
+)
+$Settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -StartWhenAvailable `
+    -ExecutionTimeLimit (New-TimeSpan -Hours 12) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Register-ScheduledTask -TaskName "Setup-FinOpsHub" -Trigger $Triggers -Settings $Settings -User $User -Action $Action -RunLevel Highest -Force | Out-Null
 
-# CloudLabs VM agent (validation)
-Function RunModernVmValidator
-{
-    cmd.exe --% /c sc create "Spektra CloudLabs VM Agent" BinPath=C:\CloudLabs\Validator\VMAgent\Spektra.CloudLabs.VMAgent.exe start= auto
-    cmd.exe --% /c sc start "Spektra CloudLabs VM Agent"
-}
-RunModernVmValidator
+# Enable Auto-Logon (once), so the logon task starts straight after the restart
+$AutoLogonRegPath = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon"
+Set-ItemProperty -Path $AutoLogonRegPath -Name "AutoAdminLogon"    -Value "1" -Type String
+Set-ItemProperty -Path $AutoLogonRegPath -Name "DefaultUsername"   -Value $vmAdminUsername -Type String
+Set-ItemProperty -Path $AutoLogonRegPath -Name "DefaultDomainName" -Value $env:ComputerName -Type String
+Set-ItemProperty -Path $AutoLogonRegPath -Name "DefaultPassword"   -Value $adminPassword -Type String
+Set-ItemProperty -Path $AutoLogonRegPath -Name "AutoLogonCount"    -Value "1" -Type DWord
 
-# Logon task: deploys the FinOps hub (Setup-FinOpsHub.ps1)
-Function RegisterFinOpsHubLogonTask
-{
-    $WebClient = New-Object System.Net.WebClient
-    $WebClient.DownloadFile($LogonTaskScriptUrl, "C:\LabFiles\Setup-FinOpsHub.ps1")
-
-    $User   = "$($env:ComputerName)\$vmAdminUsername"
-    $Action = New-ScheduledTaskAction -Execute "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument "-ExecutionPolicy Bypass -File C:\LabFiles\Setup-FinOpsHub.ps1"
-
-    # Starts at sign-in, and again every 30 minutes while signed in, until the script succeeds
-    # and unregisters the task. A copy that is already running is never started twice.
-    $Triggers = @(
-        (New-ScheduledTaskTrigger -AtLogOn -User $User),
-        (New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(10) -RepetitionInterval (New-TimeSpan -Minutes 30) -RepetitionDuration (New-TimeSpan -Days 7))
-    )
-    $Settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -StartWhenAvailable `
-        -ExecutionTimeLimit (New-TimeSpan -Hours 12) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
-
-    Register-ScheduledTask -TaskName "Setup-FinOpsHub" -Trigger $Triggers -Settings $Settings -User $User -Action $Action -RunLevel Highest -Force | Out-Null
-
-    # Sign in once automatically after the restart, so the hub starts deploying before the attendee arrives
-    $Winlogon = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon"
-    Set-ItemProperty -Path $Winlogon -Name "AutoAdminLogon"    -Value "1" -Type String
-    Set-ItemProperty -Path $Winlogon -Name "DefaultUserName"   -Value $vmAdminUsername -Type String
-    Set-ItemProperty -Path $Winlogon -Name "DefaultDomainName" -Value $env:ComputerName -Type String
-    Set-ItemProperty -Path $Winlogon -Name "DefaultPassword"   -Value $vmAdminPassword -Type String
-    Set-ItemProperty -Path $Winlogon -Name "AutoLogonCount"    -Value 1 -Type DWord
-}
-RegisterFinOpsHubLogonTask
+# Use the cloudlabs common function to write the status to the validation status txt file.
+# Setup-FinOpsHub.ps1 sets Successful (or Failed) when it finishes.
+$Validstatus = "Pending"  ## Failed or Successful at the last step
+$Validmessage = "Post Deployment is Pending"
+CloudlabsManualAgent setStatus
 
 Stop-Transcript
-Disable-ScheduledTask -TaskName "runuserdata"
-Stop-ScheduledTask -TaskName "runuserdata"
 Restart-Computer -Force
