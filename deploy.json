@@ -28,8 +28,8 @@
     }
   },
   "variables": {
-    "scripturl": "https://experienceazure.blob.core.windows.net/templates/gps-sandbox/Implement-Agent-365-to-observe/scripts/psscript-01.ps1",
-    "logonTaskScriptUrl": "https://experienceazure.blob.core.windows.net/templates/gps-sandbox/Implement-Agent-365-to-observe/scripts/Setup-FinOpsHub.ps1",
+    "scripturl": "https://raw.githubusercontent.com/himanshumalik-spektra/template-test/refs/heads/main/psscript.ps1",
+    "logonTaskScriptUrl": "https://raw.githubusercontent.com/himanshumalik-spektra/template-test/refs/heads/main/Setup-FinOpsHub.ps1",
     "userdata": "[concat('$url = \"', variables('scripturl'),'\"; $arg = \"', variables('arg'), '\"')]",
     "arg": "[concat(variables('arg1'),variables('arg2'),variables('arg3'),variables('arg4'),variables('arg5'),variables('arg6'))]",
     "arg1": "[concat(' -AzureUserName ', parameters('AzureUserName'), ' -AzurePassword ', parameters('AzurePassword'))]",
