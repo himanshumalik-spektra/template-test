@@ -25,6 +25,12 @@
     },
     "trainerUserPassword": {
       "value": "GEN-PASSWORD"
+    },
+    "GitHubTier": {
+      "value": "Copilot"
+    },
+    "GitHubAccessHours": {
+      "value": 24
     }
   }
 }

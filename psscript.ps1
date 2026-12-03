@@ -32,7 +32,15 @@ Param (
 
     # Setup-FinOpsHub.ps1 location, passed in by deploy-01.json (variable logonTaskScriptUrl)
     [string]
-    $LogonTaskScriptUrl
+    $LogonTaskScriptUrl,
+
+    # GitHub EMU provisioning service, passed in by deploy-01.json (variable gitHubProvisioningApi)
+    [string]
+    $GitHubProvisioningApi,
+
+    # Request-GitHubProvisioning.ps1 location, passed in by deploy-01.json (variable gitHubProvisioningScriptUrl)
+    [string]
+    $GitHubProvisioningScriptUrl
 )
 
 Start-Transcript -Path C:\WindowsAzure\Logs\CloudLabsCustomScriptExtension.txt -Append
@@ -62,6 +70,32 @@ Function CreateCredFile($AzureUserName, $AzurePassword, $AzureTenantID, $AzureSu
     Copy-Item "C:\LabFiles\AzureCreds.txt" -Destination "C:\Users\Public\Desktop"
 }
 CreateCredFile $AzureUserName $AzurePassword $AzureTenantID $AzureSubscriptionID $DeploymentID
+
+# GitHub EMU access for the attendee (same method as the CloudLabs GitHub labs).
+# The VM holds no secret and names no attendee or tier: the provisioning service reads them from
+# this lab's ARM deployment, using the VM's own managed-identity token (Reader on the resource
+# group, granted in deploy-01.json). Runs as a SYSTEM startup task, retries until the Reader role
+# has propagated, and exits at once on later boots. Writes GitHubUserName / GitHubSignIn to
+# C:\LabFiles\AzureCreds.txt and the desktop copy, so it runs after CreateCredFile.
+Function RegisterGitHubProvisioningTask
+{
+    $folder = "C:\Packages\github-emu-provisioner"
+    New-Item -ItemType Directory -Path $folder -Force | Out-Null
+
+    $WebClient = New-Object System.Net.WebClient
+    $WebClient.DownloadFile($GitHubProvisioningScriptUrl, "$folder\Request-GitHubProvisioning.ps1")
+
+    $ghArgs      = "-ExecutionPolicy Bypass -NoProfile -File $folder\Request-GitHubProvisioning.ps1 -ApiBaseUrl $GitHubProvisioningApi -DeploymentId $DeploymentID -LabName $ODLID"
+    $ghAction    = New-ScheduledTaskAction -Execute "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument $ghArgs
+    $ghPrincipal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
+    Register-ScheduledTask -TaskName "GitHubProvisioning" -Action $ghAction -Trigger (New-ScheduledTaskTrigger -AtStartup) -Principal $ghPrincipal -Force | Out-Null
+
+    # Start it now as well: the platform deletes the deployment record minutes after the lab
+    # deploys, often before the reboot at the end of this script completes, and the service reads
+    # the attendee from that record.
+    Start-ScheduledTask -TaskName "GitHubProvisioning"
+}
+RegisterGitHubProvisioningTask
 
 # Shadow (trainer) access
 Function updateVMShadowFile

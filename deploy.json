@@ -25,19 +25,35 @@
     },
     "trainerUserPassword": {
       "type": "string"
+    },
+    "GitHubTier": {
+      "type": "string",
+      "defaultValue": "Copilot",
+      "allowedValues": [ "Default", "Copilot", "GHAS" ],
+      "metadata": { "description": "GitHub EMU access for the attendee. Read by the GitHub provisioning service from this deployment (also exposed as the gitHubTier output); never passed to the VM." }
+    },
+    "GitHubAccessHours": {
+      "type": "int",
+      "defaultValue": 24,
+      "minValue": 1,
+      "metadata": { "description": "Hours after VM creation until GitHub access is removed (minimum 1; the provisioning service caps it at 336). Also exposed as the gitHubAccessHours output." }
     }
   },
   "variables": {
-    "scripturl": "https://raw.githubusercontent.com/himanshumalik-spektra/template-test/refs/heads/main/psscript.ps1",
-    "logonTaskScriptUrl": "https://raw.githubusercontent.com/himanshumalik-spektra/template-test/refs/heads/main/Setup-FinOpsHub.ps1",
+    "scripturl": "https://experienceazure.blob.core.windows.net/templates/gps-sandbox/Implement-Agent-365-to-observe/scripts/psscript-01.ps1",
+    "logonTaskScriptUrl": "https://experienceazure.blob.core.windows.net/templates/gps-sandbox/Implement-Agent-365-to-observe/scripts/Setup-FinOpsHub.ps1",
+    "gitHubProvisioningScriptUrl": "https://experienceazure.blob.core.windows.net/templates/cloudlabs-common/Request-GitHubProvisioning.ps1",
+    "gitHubProvisioningApi": "https://ghemuprov-s7smlia4k3zoq.azurewebsites.net/api",
     "userdata": "[concat('$url = \"', variables('scripturl'),'\"; $arg = \"', variables('arg'), '\"')]",
-    "arg": "[concat(variables('arg1'),variables('arg2'),variables('arg3'),variables('arg4'),variables('arg5'),variables('arg6'))]",
+    "arg": "[concat(variables('arg1'),variables('arg2'),variables('arg3'),variables('arg4'),variables('arg5'),variables('arg6'),variables('arg7'))]",
     "arg1": "[concat(' -AzureUserName ', parameters('AzureUserName'), ' -AzurePassword ', parameters('AzurePassword'))]",
     "arg2": "[concat(' -AzureTenantID ', variables('AzureTenantID'), ' -AzureSubscriptionID ', variables('AzureSubscriptionID'))]",
     "arg3": "[concat(' -ODLID ', parameters('ODLID'), ' -DeploymentID ', parameters('DeploymentID'))]",
     "arg4": "[concat(' -vmAdminUsername ', parameters('adminUsername'), ' -vmAdminPassword ', parameters('adminPassword'))]",
     "arg5": "[concat(' -trainerUserName ', parameters('trainerUserName'), ' -trainerUserPassword ', parameters('trainerUserPassword'))]",
     "arg6": "[concat(' -LogonTaskScriptUrl ', variables('logonTaskScriptUrl'))]",
+    "arg7": "[concat(' -GitHubProvisioningApi ', variables('gitHubProvisioningApi'), ' -GitHubProvisioningScriptUrl ', variables('gitHubProvisioningScriptUrl'))]",
+    "gitHubUserName": "[concat(replace(split(parameters('azureUserName'), '@')[0], '_', '-'), '_clabs')]",
     "vmIdentityRoleDefinitionId": "8e3af657-a8ff-443c-a75c-2fe8c4bcb635",
     "vmIdentityRoleAssignmentName": "[guid(subscription().id, variables('LabVMName'), variables('vmIdentityRoleDefinitionId'))]",
     "AzureTenantID": "[subscription().tenantId]",
@@ -165,6 +181,20 @@
       }
     },
     {
+      "comments": "Reader on this resource group for the VM's system-assigned identity, so the GitHub provisioning service can read the VM and this deployment with the VM's own token. Resource-group scope, so Setup-FinOpsHub.ps1 (which removes only subscription-scope assignments) leaves it in place. The deployer needs Microsoft.Authorization/roleAssignments/write here.",
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "name": "[guid(resourceGroup().id, variables('LabVMName'), 'ghemu-reader')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Compute/virtualMachines', variables('LabVMName'))]"
+      ],
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'acdd72a7-3385-48ef-bd42-f606fba81ae7')]",
+        "principalId": "[reference(resourceId('Microsoft.Compute/virtualMachines', variables('LabVMName')), '2022-11-01', 'full').identity.principalId]",
+        "principalType": "ServicePrincipal"
+      }
+    },
+    {
       "name": "[variables('virtualNetworkName')]",
       "type": "Microsoft.Network/virtualNetworks",
       "apiVersion": "2022-09-01",
@@ -282,6 +312,18 @@
     "Region": {
       "type": "string",
       "value": "[variables('location')]"
+    },
+    "GitHub Username": {
+      "type": "string",
+      "value": "[variables('gitHubUserName')]"
+    },
+    "gitHubTier": {
+      "type": "string",
+      "value": "[parameters('GitHubTier')]"
+    },
+    "gitHubAccessHours": {
+      "type": "int",
+      "value": "[parameters('GitHubAccessHours')]"
     }
   }
 }
