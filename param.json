@@ -15,25 +15,16 @@
       "value": "GET-DEPLOYMENT-ID"
     },
     "adminUsername": {
-      "value": "azureuser"
+      "value": "demouser"
     },
     "adminPassword": {
       "value": "GEN-PASSWORD"
     },
     "trainerUserName": {
-      "value": "instructor"
+      "value": "trainer"
     },
     "trainerUserPassword": {
       "value": "GEN-PASSWORD"
-    },
-    "GitHubUserName": {
-      "value": "GET-AZUSER-UPN"
-    },
-    "GitHubOrg": {
-      "value": "Cloudlabs-Enterprise"
-    },
-    "azuserobjectid": {
-      "value": "GET-AZUSER-OBJECTID"
     }
   }
 }
