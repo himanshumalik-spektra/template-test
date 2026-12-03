@@ -329,42 +329,60 @@ function Invoke-FinOpsHubSetup
                 throw "${Permanent}FinOps toolkit release $($release.tag_name) is older than v$MinimumMajorVersion."
             }
 
-            $asset = $release.assets | Where-Object { $_.name -match "^finops-hub.*\.zip$" } | Select-Object -First 1
-            if (-not $asset)
+            Write-Host "  Release assets : $(($release.assets.name) -join ', ')"
+
+            # A release has several finops-hub*.zip assets (e.g. finops-hub-copilot-studio.zip is not
+            # the hub template). Try each one, versioned names (finops-hub-v12.0.zip) first, then the
+            # shortest names, until one contains the hub template.
+            $candidates = @($release.assets |
+                Where-Object { $_.name -match "^finops-hub.*\.zip$" } |
+                Sort-Object @{ Expression = { if ($_.name -match "^finops-hub-v?\d") { 0 } else { 1 } } },
+                            @{ Expression = { $_.name.Length } })
+            if ($candidates.Count -eq 0)
             {
                 throw "${Permanent}No finops-hub*.zip asset in release $($release.tag_name). Assets: $(($release.assets.name) -join ', ')"
             }
 
-            $zipPath     = Join-Path $WorkDir $asset.name
-            $extractPath = Join-Path $WorkDir ([IO.Path]::GetFileNameWithoutExtension($asset.name))
-            Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zipPath -UseBasicParsing
-            if (Test-Path $extractPath) { Remove-Item $extractPath -Recurse -Force }
-            Expand-Archive -Path $zipPath -DestinationPath $extractPath -Force
+            $file = $null
+            foreach ($asset in $candidates)
+            {
+                Write-Host "  Checking $($asset.name)"
+                $zipPath     = Join-Path $WorkDir $asset.name
+                $extractPath = Join-Path $WorkDir ([IO.Path]::GetFileNameWithoutExtension($asset.name))
+                Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zipPath -UseBasicParsing
+                if (Test-Path $extractPath) { Remove-Item $extractPath -Recurse -Force }
+                Expand-Archive -Path $zipPath -DestinationPath $extractPath -Force
 
-            # Prefer the compiled ARM template; fall back to main.bicep (needs the Bicep CLI).
-            $file = Get-ChildItem -Path $extractPath -Recurse -Filter *.json |
-                Where-Object {
-                    ((Get-Content $_.FullName -TotalCount 5 | Out-String) -match "deploymentTemplate\.json") -and
-                    (Select-String -Path $_.FullName -Pattern '"hubName"' -SimpleMatch -Quiet)
-                } |
-                Sort-Object @{ Expression = { $_.FullName.Split('\').Count } },
-                            @{ Expression = { if ($_.Name -in "azuredeploy.json", "main.json") { 0 } else { 1 } } } |
-                Select-Object -First 1
-
+                # Prefer the compiled ARM template (has a "hubName" parameter); fall back to main.bicep.
+                $file = Get-ChildItem -Path $extractPath -Recurse -Filter *.json |
+                    Where-Object {
+                        ((Get-Content $_.FullName -TotalCount 5 | Out-String) -match "deploymentTemplate\.json") -and
+                        (Select-String -Path $_.FullName -Pattern '"hubName"' -SimpleMatch -Quiet)
+                    } |
+                    Sort-Object @{ Expression = { $_.FullName.Split('\').Count } },
+                                @{ Expression = { if ($_.Name -in "azuredeploy.json", "main.json") { 0 } else { 1 } } } |
+                    Select-Object -First 1
+                if (-not $file)
+                {
+                    $file = Get-ChildItem -Path $extractPath -Recurse -Filter main.bicep |
+                        Where-Object { Select-String -Path $_.FullName -Pattern "hubName" -SimpleMatch -Quiet } |
+                        Sort-Object @{ Expression = { $_.FullName.Split('\').Count } } | Select-Object -First 1
+                }
+                if ($file) { Write-Host "  Hub template found in $($asset.name)"; break }
+                Write-Host "  No hub template in $($asset.name); trying the next asset"
+            }
             if (-not $file)
             {
-                $file = Get-ChildItem -Path $extractPath -Recurse -Filter main.bicep |
-                    Sort-Object @{ Expression = { $_.FullName.Split('\').Count } } | Select-Object -First 1
-                if (-not $file) { throw "${Permanent}No hub template (ARM JSON or main.bicep) in $($asset.name)." }
+                throw "${Permanent}No hub template (ARM JSON or main.bicep) in any finops-hub*.zip asset of release $($release.tag_name): $(($candidates.name) -join ', ')"
+            }
 
-                if (-not (Get-Command bicep -ErrorAction SilentlyContinue))
-                {
-                    Write-Host "  Installing the Bicep CLI"
-                    $bicepDir = Join-Path $LabFiles "bicep"
-                    New-Item -ItemType Directory -Path $bicepDir -Force | Out-Null
-                    Invoke-WebRequest -Uri "https://github.com/Azure/bicep/releases/latest/download/bicep-win-x64.exe" -OutFile (Join-Path $bicepDir "bicep.exe") -UseBasicParsing
-                    $env:PATH = "$bicepDir;$env:PATH"
-                }
+            if ($file.Extension -eq ".bicep" -and -not (Get-Command bicep -ErrorAction SilentlyContinue))
+            {
+                Write-Host "  Installing the Bicep CLI"
+                $bicepDir = Join-Path $LabFiles "bicep"
+                New-Item -ItemType Directory -Path $bicepDir -Force | Out-Null
+                Invoke-WebRequest -Uri "https://github.com/Azure/bicep/releases/latest/download/bicep-win-x64.exe" -OutFile (Join-Path $bicepDir "bicep.exe") -UseBasicParsing
+                $env:PATH = "$bicepDir;$env:PATH"
             }
             @{ Path = $file.FullName; Tag = [string]$release.tag_name }
         })[-1]
