@@ -108,7 +108,7 @@
       },
       "resources": [
         {
-          "comments": "Runs psscript-01.ps1 (same method as the CloudLabs GitHub labs). The extension downloads every fileUris entry, keeping its path below the container, so psscript-01.ps1 finds the shared files in cloudlabs-common\\ and Setup-FinOpsHub.ps1 next to itself. The command, with its passwords, is in protectedSettings (encrypted).",
+          "comments": "Runs psscript-01.ps1 (same method as the CloudLabs GitHub labs). The extension saves Azure Blob Storage files under their path below the container (so the shared files land in cloudlabs-common\\, and a blob-hosted psscript runs as -File <path after /templates/>), but files from any other URL (e.g. raw.githubusercontent.com) straight into the download folder (-File psscript.ps1). Setup-FinOpsHub.ps1 must end up in the same folder as the psscript. The command, with its passwords, is in protectedSettings (encrypted).",
           "type": "extensions",
           "name": "vmExtension",
           "apiVersion": "2024-11-01",
@@ -130,7 +130,7 @@
               ]
             },
             "protectedSettings": {
-              "commandToExecute": "[concat('powershell.exe -ExecutionPolicy Unrestricted -File template-test/refs/heads/main/psscript.ps1', variables('cloudlabsCommon'), variables('Enable-CloudLabsEmbeddedShadow'))]"
+              "commandToExecute": "[concat('powershell.exe -ExecutionPolicy Unrestricted -File psscript.ps1', variables('cloudlabsCommon'), variables('Enable-CloudLabsEmbeddedShadow'))]"
             }
           }
         }
