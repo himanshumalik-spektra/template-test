@@ -1,0 +1,68 @@
+{
+  "if": {
+    "anyOf": [
+      {
+        "not": {
+          "anyOf": [
+            { "field": "type", "like": "Microsoft.Compute/virtualMachines/*" },
+            { "field": "type", "like": "Microsoft.Network/*" },
+            { "field": "type", "like": "Microsoft.Storage/storageAccounts/*" },
+            { "field": "type", "like": "Microsoft.OperationalInsights/workspaces/*" },
+            { "field": "type", "like": "Microsoft.OperationsManagement/solutions/*" },
+            { "field": "type", "like": "Microsoft.SecurityInsights/*" },
+            { "field": "type", "like": "Microsoft.HybridCompute/machines/*" },
+            { "field": "type", "like": "Microsoft.GuestConfiguration/*" },
+            { "field": "type", "like": "Microsoft.HybridConnectivity/*" },
+            { "field": "type", "like": "Microsoft.Insights/*" },
+            { "field": "type", "like": "Microsoft.Security/*" },
+            { "field": "type", "in": [
+                "Microsoft.Compute/virtualMachines",
+                "Microsoft.Compute/disks",
+                "Microsoft.Network/networkInterfaces",
+                "Microsoft.Network/networkSecurityGroups",
+                "Microsoft.Network/publicIPAddresses",
+                "Microsoft.Network/virtualNetworks",
+                "Microsoft.Storage/storageAccounts",
+                "Microsoft.Resources/deployments",
+                "Microsoft.OperationalInsights/workspaces",
+                "Microsoft.OperationsManagement/solutions",
+                "Microsoft.SecurityInsights/onboardingStates",
+                "Microsoft.HybridCompute/machines",
+                "Microsoft.HybridCompute/machines/extensions",
+                "Microsoft.HybridCompute/privateLinkScopes",
+                "Microsoft.Insights/dataCollectionRules",
+                "Microsoft.Insights/dataCollectionRuleAssociations",
+                "Microsoft.Security/pricings",
+                "Microsoft.Security/workspaceSettings",
+                "Microsoft.Security/autoProvisioningSettings"
+            ] }
+          ]
+        }
+      },
+      {
+        "allOf": [
+          { "field": "type", "equals": "Microsoft.Compute/virtualMachines" },
+          { "not": { "allOf": [
+              { "field": "Microsoft.Compute/virtualMachines/imagePublisher", "equals": "Spektra" },
+              { "field": "Microsoft.Compute/virtualMachines/imageOffer", "equals": "cloudlabs-windows-jumpvm" },
+              { "field": "Microsoft.Compute/virtualMachines/imageSku", "equals": "win2022mssd" }
+          ] } }
+        ]
+      },
+      {
+        "allOf": [
+          { "field": "type", "equals": "Microsoft.Compute/virtualMachines" },
+          { "not": { "field": "Microsoft.Compute/virtualMachines/sku.name", "in": [ "Standard_D4s_v5" ] } }
+        ]
+      },
+      {
+        "allOf": [
+          { "source": "action", "equals": "Microsoft.Storage/storageAccounts/write" },
+          { "field": "type", "equals": "Microsoft.Storage/storageAccounts" },
+          { "not": { "field": "Microsoft.Storage/storageAccounts/sku.name", "in": [ "Standard_LRS" ] } }
+        ]
+      }
+    ]
+  },
+  "then": { "effect": "deny" }
+}

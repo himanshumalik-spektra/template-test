@@ -1,0 +1,26 @@
+{
+  "Name": "Spektra Custom RBAC",
+  "Id": null,
+  "IsCustom": true,
+  "Description": "Spektra Training Custom Role.",
+  "Actions": [
+    "Microsoft.Authorization/*/read",
+    "Microsoft.Compute/virtualMachines/*",
+    "Microsoft.Compute/disks/*",
+    "Microsoft.Network/*",
+    "Microsoft.Storage/storageAccounts/*",
+    "Microsoft.Resources/deployments/*",
+    "Microsoft.Resources/subscriptions/resourceGroups/read",
+    "Microsoft.OperationalInsights/workspaces/*",
+    "Microsoft.OperationsManagement/solutions/*",
+    "Microsoft.SecurityInsights/*",
+    "Microsoft.HybridCompute/*",
+    "Microsoft.GuestConfiguration/*",
+    "Microsoft.HybridConnectivity/*",
+    "Microsoft.Insights/*",
+    "Microsoft.Security/*"
+  ],
+  "NotActions": [],
+  "DataActions": [],
+  "NotDataActions": []
+}
