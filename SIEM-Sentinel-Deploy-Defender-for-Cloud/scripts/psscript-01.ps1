@@ -43,8 +43,8 @@ $PSBoundParameters.GetEnumerator() | Where-Object { $_.Key -notmatch 'Password' 
 $ProgressPreference = 'SilentlyContinue'
 
 # ==== Lab constants
-# Blob folder of this template (repo path == blob path, a published API).
-$templateBaseUrl = 'https://experienceazure.blob.core.windows.net/templates/SIEM-Sentinel-Deploy-Defender-for-Cloud'
+# Folder of this template (GitHub raw, test branch). Switch to the CloudLabs template blob before publishing.
+$templateBaseUrl = 'https://raw.githubusercontent.com/himanshumalik-spektra/template-test/refs/heads/defender-for-cloud-lab-template/SIEM-Sentinel-Deploy-Defender-for-Cloud'
 # Windows Server 2022 Datacenter evaluation VHD (English), "VHD download" on
 # https://www.microsoft.com/evalcenter/download-windows-server-2022
 # Re-check this link before each delivery; for large events copy the VHD to the template blob and

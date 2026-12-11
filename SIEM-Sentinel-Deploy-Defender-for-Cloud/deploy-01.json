@@ -51,7 +51,7 @@
     "vnetName": "[concat('labvm-', parameters('DeploymentID'), '-vnet')]",
     "nicName": "[concat('labvm-', parameters('DeploymentID'), '-nic')]",
     "publicIpName": "[concat('labvmip', uniqueString(resourceGroup().id))]",
-    "scripturlLabVM": "https://experienceazure.blob.core.windows.net/templates/SIEM-Sentinel-Deploy-Defender-for-Cloud/scripts/psscript-01.ps1",
+    "scripturlLabVM": "https://raw.githubusercontent.com/himanshumalik-spektra/template-test/refs/heads/defender-for-cloud-lab-template/SIEM-Sentinel-Deploy-Defender-for-Cloud/scripts/psscript-01.ps1",
     "arg1LabVM": "[concat(' -AzureUserName ', parameters('AzureUserName'), ' -AzurePassword ', parameters('AzurePassword'))]",
     "arg2LabVM": "[concat(' -AzureTenantID ', variables('AzureTenantID'), ' -AzureSubscriptionID ', variables('AzureSubscriptionID'))]",
     "arg3LabVM": "[concat(' -ODLID ', parameters('ODLID'), ' -DeploymentID ', parameters('DeploymentID'))]",
