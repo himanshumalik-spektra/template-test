@@ -6,7 +6,8 @@
     "environment": "Dedicated Subscription. Learners enable Defender for Cloud plans (subscription scope), create the sentinelworkspace Log Analytics workspace and onboard the nested VM1 to Azure Arc.",
     "bootstrap": "userData on the Spektra cloudlabs-windows-jumpvm image. psscript-01.ps1 installs Hyper-V and prepares the VM1 disk; logontask-01.ps1 creates and configures VM1 after the reboot and reports the final status.",
     "vmSize": "Standard_D4s_v5: the lab VM is a Hyper-V host for the nested VM1 (2 vCPU, 4 GB). The size supports nested virtualization; no securityProfile is set, so the VM uses the API default (Standard), which exposes virtualization to the guest. usagepolicy.json caps match (4 vCPU).",
-    "outputs": "Output names match the earlier lab02 template exactly (the CloudLabs Virtual Machine Configuration and the guide's inject keys use them): DeploymentID, VM DNS name, Resource group Region, VM Username, VM Password, VM1 Password, Subscription ID, Trainer Password. Do not rename."
+    "outputs": "Output names match the earlier lab02 template exactly (the CloudLabs Virtual Machine Configuration and the guide's inject keys use them): DeploymentID, VM DNS name, Resource group Region, VM Username, VM Password, VM1 Password, Subscription ID, Trainer Password. Do not rename.",
+    "image": "Spektra cloudlabs-windows-jumpvm sku win2019, version latest, VM apiVersion 2022-11-01: same image reference as the working gps-sandbox/Implement-Agent-365-to-observe template (win2022mssd/24.04.01 was not found)."
   },
   "parameters": {
     "adminUsername": {
@@ -182,14 +183,14 @@
     },
     {
       "type": "Microsoft.Compute/virtualMachines",
-      "apiVersion": "2024-11-01",
+      "apiVersion": "2022-11-01",
       "name": "[variables('vmName')]",
       "location": "[variables('location')]",
       "dependsOn": [
         "[resourceId('Microsoft.Network/networkInterfaces', variables('nicName'))]"
       ],
       "plan": {
-        "name": "win2022mssd",
+        "name": "win2019",
         "publisher": "spektra",
         "product": "cloudlabs-windows-jumpvm"
       },
@@ -210,7 +211,7 @@
           "imageReference": {
             "publisher": "Spektra",
             "offer": "cloudlabs-windows-jumpvm",
-            "sku": "win2022mssd",
+            "sku": "win2019",
             "version": "latest"
           },
           "osDisk": {

@@ -45,7 +45,7 @@
           { "not": { "allOf": [
               { "field": "Microsoft.Compute/virtualMachines/imagePublisher", "equals": "Spektra" },
               { "field": "Microsoft.Compute/virtualMachines/imageOffer", "equals": "cloudlabs-windows-jumpvm" },
-              { "field": "Microsoft.Compute/virtualMachines/imageSku", "equals": "win2022mssd" }
+              { "field": "Microsoft.Compute/virtualMachines/imageSku", "equals": "win2019" }
           ] } }
         ]
       },
