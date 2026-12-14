@@ -1039,12 +1039,12 @@
         "autoUpgradeMinorVersion": true,
         "settings": {
           "fileUris": [
-            "https://giritest1717.blob.core.windows.net/test/docker/psscripts.ps1",
+            "https://raw.githubusercontent.com/himanshumalik-spektra/template-test/cloud-native-docker-fixes/cloud-native-docker/scripts/psscripts.ps1",
             "https://experienceazure.blob.core.windows.net/templates/cloudlabs-common/cloudlabs-windows-functions.ps1"
           ]
         },
         "protectedSettings": {
-          "commandToExecute": "[concat('powershell -ExecutionPolicy Bypass -File docker/psscripts.ps1',variables('cloudlabsCommon'),variables('Enable-CloudLabsEmbeddedShadow'))]"
+          "commandToExecute": "[concat('powershell -ExecutionPolicy Bypass -File template-test/cloud-native-docker-fixes/cloud-native-docker/scripts/psscripts.ps1',variables('cloudlabsCommon'),variables('Enable-CloudLabsEmbeddedShadow'))]"
         }
       }
     },

@@ -4,7 +4,6 @@ Write-Host "Logon-task-started"
 
 $DeploymentID = $env:DeploymentID
 
-Start-Process C:\Packages\extensions.bat
 Write-Host "Bypass-Execution-Policy"
 
 # Sourcing this file provides all necessary Azure credential variables

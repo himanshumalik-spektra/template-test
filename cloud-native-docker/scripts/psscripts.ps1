@@ -32,13 +32,13 @@ Param (
 Start-Transcript -Path C:\WindowsAzure\Logs\CloudLabsCustomScriptExtension.txt -Append
 Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
 [Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls
-[Net.ServicePointManager]::SecurityProtocol = "tls12, tls11, tls" 
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $adminUsername = "admincontoso"
 [System.Environment]::SetEnvironmentVariable('DeploymentID', $DeploymentID,[System.EnvironmentVariableTarget]::Machine)
 [System.Environment]::SetEnvironmentVariable('AppID', $AppID,[System.EnvironmentVariableTarget]::Machine)
 [System.Environment]::SetEnvironmentVariable('AppSecret', $AppSecret,[System.EnvironmentVariableTarget]::Machine)
 
-    $vmAdminUsername = "adminusername"
+    $vmAdminUsername = $adminUsername
   
     $vmAdminPassword = $AzurePassword
 
@@ -84,7 +84,7 @@ sleep 5
 
 mkdir C:\LABFILES
 $WebClient = New-Object System.Net.WebClient
-$WebClient.DownloadFile("https://giritest1717.blob.core.windows.net/test/docker/logontask.ps1","C:\Packages\logontask.ps1")
+$WebClient.DownloadFile("https://raw.githubusercontent.com/himanshumalik-spektra/template-test/cloud-native-docker-fixes/cloud-native-docker/scripts/logontask.ps1","C:\Packages\logontask.ps1")
 $WebClient.DownloadFile("https://raw.githubusercontent.com/CloudLabsAI-Azure/Cloud-Native-Application/main/labguide/labfiles/web.service.yml","C:\LABFILES\web.service.yml")
 $WebClient.DownloadFile("https://raw.githubusercontent.com/CloudLabsAI-Azure/Cloud-Native-Application/main/labguide/labfiles/web.deployment.yml","C:\LABFILES\web.deployment.yml")
 sleep 5
