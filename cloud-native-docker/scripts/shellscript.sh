@@ -5,13 +5,12 @@ export HOME=/home/$1
 sudo apt-get update && sudo apt install apt-transport-https ca-certificates curl software-properties-common -y
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
 add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"
-sudo apt-get install curl python-software-properties -y
+sudo apt-get install curl -y
 curl -fsSL https://deb.nodesource.com/setup_20.x | sudo bash -
 sudo apt-get install -y nodejs
 sudo apt-get update && sudo apt-get install -y docker-ce nodejs mongodb-clients
 #apt-get update && sudo apt install docker-ce npm mongodb-clients -y
 #curl -sL#https://deb.nodesource.com/setup_8.x -o nodesource_setup.sh
-chmod 777 nodesource_setup.sh
 
 #apt-get install nodejs -y
 apt-get upgrade -y
@@ -28,13 +27,8 @@ sudo ln -s /usr/bin/nodejs /usr/bin/node
 
 
 
-#Install Azure CLI 2.0
-
-echo "deb [arch=amd64] https://packages.microsoft.com/repos/azure-cli/ wheezy main" | \
-     sudo tee /etc/apt/sources.list.d/azure-cli.list
-curl -L https://packages.microsoft.com/keys/microsoft.asc | sudo apt-key add -
-sudo apt-get install apt-transport-https
-sudo apt-get update && sudo apt-get install azure-cli
+#Install Azure CLI (Microsoft's script adds the repo for this Ubuntu release)
+curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash
 
 #Install Kubectl
 
@@ -53,7 +47,6 @@ sleep 180
 #For fixing this issue https://blog.hostonnet.com/xfce-4-desktop-error-xfconfd-isnt-running
 mv /home/admincontoso/.config /home/admincontoso/.config-old
 mv /home/admincontoso/.cache /home/admincontoso/.cache-old
-chmod 777 /home/admincontoso/.* -R
 cd /home/admincontoso/
 git clone https://github.com/CloudLabsAI-Azure/Cloud-Native-Application
 
@@ -66,8 +59,13 @@ cd ~/Cloud-Native-Application/labfiles/src/developer/content-init
 npm ci
 nodejs server.js
 
-echo "Build agent setup complete!"
 sudo snap install powershell --classic
+
+# Give the lab user ownership of everything created above as root
+# (repo clone, npm cache, docker config) so the lab's scp and edits work without sudo
+chown -R $SUDOUSER:$SUDOUSER /home/$SUDOUSER
+
+echo "Build agent setup complete!"
 #cd /home/$SUDOUSER/
 #wget -O labguide.pdf https://experienceazure.blob.core.windows.net/guides/Hands-on-lab-step-by-step-Containers-and-DevOps-Modified-v2.pdf
 #sudo chmod a+x labguide.pdf

@@ -268,7 +268,7 @@
     "virtualMachineSizeLinux": "Standard_D2s_v3",
     "registryName": "[concat('contosotraders', parameters('deploymentID'))]",
     "logAnalyticsName": "[concat('contosotraders-', parameters('deploymentID'))]",
-    "logAnalyticsSku": "standalone",
+    "logAnalyticsSku": "PerGB2018",
     "logAnalyticsId": "[resourceId(resourceGroup().name, 'Microsoft.OperationalInsights/workspaces', variables('logAnalyticsName'))]",
     "cosmosName": "[concat('contosotraders-', parameters('deploymentID'))]",
     "cosmosSku": "Standard",
@@ -279,7 +279,7 @@
       "content-api"
     ],
     "ubuntuExtensionScriptFolder": "CustomScripts",
-    "ubuntuExtensionScriptFileName": "shellscript.sh ",
+    "ubuntuExtensionScriptFileName": "shellscript.sh",
     "publicIpAddressDNSName": "[concat('contosotradersd', parameters('deploymentID'))]",
     "publicIpAddressDNSNameLinux": "[concat('contosotraders', parameters('deploymentID'))]"
   },
@@ -1171,7 +1171,7 @@
             "autoUpgradeMinorVersion": true,
             "settings": {
               "fileUris": [
-                "https://experienceazure.blob.core.windows.net/templates/aiw-cloud-native-apps-v2/scripts/shellscript.sh"
+                "https://raw.githubusercontent.com/himanshumalik-spektra/template-test/cloud-native-docker-fixes/cloud-native-docker/scripts/shellscript.sh"
               ],
               "commandToExecute": "[concat('sh ', variables('ubuntuExtensionScriptFileName'), ' ', parameters('adminUsername'))]"
             }
@@ -1344,7 +1344,7 @@
       "type": "string",
       "value": "[parameters('adminPassword')]"
     },
-    "Command to Connect to Build Agent VM ": {
+    "Command to Connect to Build Agent VM": {
       "type": "string",
       "value": "[concat('ssh admincontoso@', reference(resourceId('Microsoft.Network/publicIPAddresses',variables('publicIPAddressNameLinux'))).dnsSettings.fqdn)]"
     },
