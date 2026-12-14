@@ -8,7 +8,7 @@
     "AzurePassword":       { "value": "GET-AZUSER-PASSWORD" },
     "ODLID":               { "value": "GET-ODL-ID" },
     "DeploymentID":        { "value": "GET-DEPLOYMENT-ID" },
-    "trainerUserName":     { "value": "trainer" },
+    "trainerUserName":     { "value": "instructor" },
     "trainerUserPassword": { "value": "GEN-PASSWORD" }
   }
 }

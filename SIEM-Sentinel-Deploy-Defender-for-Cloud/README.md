@@ -9,7 +9,7 @@ Status: **not deployed yet.** Run one test deployment before publishing (see "Te
 
 | Item | Detail |
 |---|---|
-| Lab VM | `labvm-<DeploymentID>`, Spektra `cloudlabs-windows-jumpvm` / `win2022mssd` / `24.04.01`, `Standard_D4s_v5`, Premium SSD 128 GB, no Trusted Launch (security type left at the API default, Standard) |
+| Lab VM | `svm-<DeploymentID>` (same name and DNS label as the earlier lab02 template), Spektra `cloudlabs-windows-jumpvm` / `win2022mssd` / `24.04.01`, `Standard_D4s_v5`, Premium SSD 128 GB, no Trusted Launch (security type left at the API default, Standard) |
 | Network | NSG (RDP 3389 only), VNet 10.0.0.0/16, Standard public IP with DNS label, NIC |
 | Hyper-V | Role + Hyper-V Manager, internal switch `VM1-NAT`, NAT 192.168.100.0/24 (host 192.168.100.1) |
 | VM1 | Nested Windows Server 2022 Datacenter evaluation, Generation 1, 2 vCPU, 4 GB, IP 192.168.100.10, left **running** |
@@ -58,8 +58,9 @@ SIEM-Sentinel-Deploy-Defender-for-Cloud/
    - Learner role on the subscription: **Owner**, or Contributor + Security Admin. Microsoft Sentinel Contributor is also needed if the Ignite 2026 version of the guide connects the workspace in the Defender portal.
    - Resource group name: **`sentinel-rg`** (the guide selects `ResourceGroup (sentinel-rg)` and the Cloud Shell commands use it).
    - Region: one where `Standard_D4s_v5` is available.
-   - Virtual Machine Configuration (browser RDP): map to `LabVM DNS Name`, `LabVM Admin Username`, `LabVM Admin Password`.
-   - Excluding Output Parameters: `Trainer Username`, `Trainer Password`.
+   - Virtual Machine Configuration (browser RDP): DNS from `VM DNS name`, user name from `VM Username`, password from `VM Password` (the names the existing lab02 CloudLabs template already uses; if the VM panel is missing and only the guide shows, this mapping does not match the outputs).
+   - Enable VM Shadow: trainer user name `instructor`, password from `Trainer Password`.
+   - Excluding Output Parameters: `Trainer Password`.
    - Policies: `armpolicy-01.json`, `armrbac-01.json`, `usagepolicy.json`.
 4. **Resource providers** (dedicated subscription, before the event if the learner cannot register them):
    `Microsoft.OperationalInsights`, `Microsoft.OperationsManagement`, `Microsoft.SecurityInsights`, `Microsoft.Security`,
@@ -69,12 +70,13 @@ SIEM-Sentinel-Deploy-Defender-for-Cloud/
 
 | Output | Used in the guide |
 |---|---|
-| `DeploymentID`, `Region`, `LabVM DNS Name`, `LabVM Admin Username`, `LabVM Admin Password` | Environment tab, browser RDP |
-| `Trainer Username`, `Trainer Password` | VM shadow (hide from learners) |
-| `VM1 Username` | New; the guide can show it beside the password |
+| `DeploymentID`, `VM DNS name`, `VM Username`, `VM Password` | Environment tab, browser RDP (Virtual Machine Configuration) |
+| `Resource group Region` | `lab02.md` inject key |
+| `Subscription ID` | Environment tab |
+| `Trainer Password` | VM shadow (hide from learners) |
 | `VM1 Password` | `lab02.md` Task 3: `<inject key="VM1 Password" enableCopy="true"/>` (same spelling as today) |
 
-`AzureAdUserEmail`, `AzureAdUserPassword` and `Resource group Region` used in the guide are platform values, not template outputs.
+Output names are copied exactly from the earlier lab02 template (including the lowercase `name` in `VM DNS name`). Do not rename them. `AzureAdUserEmail` and `AzureAdUserPassword` are platform values.
 
 ## Timings and status
 
@@ -101,7 +103,7 @@ Re-run setup without redeploying: `Enable-ScheduledTask runuserdata; Start-Sched
 
 - Task 3 step 1: "select the **Hyper-V Manager** icon on the desktop" (the template creates a desktop shortcut; a taskbar pin is not scripted). VM1 is already running, so the Start step is the existing "skip" path.
 - Task 3: the Microsoft Monitoring Agent steps (workspace ID, shared key, MMASetup download and wizard) are not supported by this template's design and should be removed (agent retired 31 Aug 2024).
-- Optional: show `VM1 Username` (Administrator) beside the password.
+- VM1 user name is `Administrator`.
 
 ## Security notes
 

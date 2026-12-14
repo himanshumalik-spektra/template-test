@@ -5,52 +5,69 @@
     "lab": "SIEM with Microsoft Sentinel - Deploy Microsoft Defender for Cloud (guidedmasterdoc2: Getting-Started02.md, lab02.md)",
     "environment": "Dedicated Subscription. Learners enable Defender for Cloud plans (subscription scope), create the sentinelworkspace Log Analytics workspace and onboard the nested VM1 to Azure Arc.",
     "bootstrap": "userData on the Spektra cloudlabs-windows-jumpvm image. psscript-01.ps1 installs Hyper-V and prepares the VM1 disk; logontask-01.ps1 creates and configures VM1 after the reboot and reports the final status.",
-    "vmSize": "Standard_D4s_v5: the lab VM is a Hyper-V host for the nested VM1 (2 vCPU, 4 GB). The size supports nested virtualization; no securityProfile is set, so the VM uses the API default (Standard), which exposes virtualization to the guest. usagepolicy.json caps match (4 vCPU)."
+    "vmSize": "Standard_D4s_v5: the lab VM is a Hyper-V host for the nested VM1 (2 vCPU, 4 GB). The size supports nested virtualization; no securityProfile is set, so the VM uses the API default (Standard), which exposes virtualization to the guest. usagepolicy.json caps match (4 vCPU).",
+    "outputs": "Output names match the earlier lab02 template exactly (the CloudLabs Virtual Machine Configuration and the guide's inject keys use them): DeploymentID, VM DNS name, Resource group Region, VM Username, VM Password, VM1 Password, Subscription ID, Trainer Password. Do not rename."
   },
   "parameters": {
     "adminUsername": {
       "type": "string",
-      "metadata": { "description": "Local admin of the lab VM. Parameters-file value: literal 'azureuser'." }
+      "metadata": {
+        "description": "Local admin of the lab VM. Parameters-file value: literal 'azureuser'."
+      }
     },
     "adminPassword": {
       "type": "securestring",
-      "metadata": { "description": "Per-instance random password for the lab VM and for the VM1 Administrator account. Parameters-file value: GEN-PASSWORD." }
+      "metadata": {
+        "description": "Per-instance random password for the lab VM and for the VM1 Administrator account. Parameters-file value: GEN-PASSWORD."
+      }
     },
     "AzureUserName": {
       "type": "string",
-      "metadata": { "description": "Learner's Entra UPN, forwarded to psscript. Parameters-file value: GET-AZUSER-UPN." }
+      "metadata": {
+        "description": "Learner's Entra UPN, forwarded to psscript. Parameters-file value: GET-AZUSER-UPN."
+      }
     },
     "AzurePassword": {
       "type": "securestring",
-      "metadata": { "description": "Learner's Entra password, forwarded to psscript. Parameters-file value: GET-AZUSER-PASSWORD." }
+      "metadata": {
+        "description": "Learner's Entra password, forwarded to psscript. Parameters-file value: GET-AZUSER-PASSWORD."
+      }
     },
     "ODLID": {
       "type": "string",
-      "metadata": { "description": "On-demand lab instance ID. Parameters-file value: GET-ODL-ID." }
+      "metadata": {
+        "description": "On-demand lab instance ID. Parameters-file value: GET-ODL-ID."
+      }
     },
     "DeploymentID": {
       "type": "string",
-      "metadata": { "description": "Per-instance unique suffix. Parameters-file value: GET-DEPLOYMENT-ID." }
+      "metadata": {
+        "description": "Per-instance unique suffix. Parameters-file value: GET-DEPLOYMENT-ID."
+      }
     },
     "trainerUserName": {
       "type": "string",
-      "metadata": { "description": "Instructor local account (Embedded Shadow). Parameters-file value: literal 'trainer'." }
+      "metadata": {
+        "description": "Instructor local account (Embedded Shadow). Parameters-file value: literal 'trainer'."
+      }
     },
     "trainerUserPassword": {
       "type": "securestring",
-      "metadata": { "description": "Trainer password. Parameters-file value: GEN-PASSWORD." }
+      "metadata": {
+        "description": "Trainer password. Parameters-file value: GEN-PASSWORD."
+      }
     }
   },
   "variables": {
     "location": "[resourceGroup().location]",
     "AzureSubscriptionID": "[subscription().subscriptionId]",
     "AzureTenantID": "[subscription().tenantId]",
-    "vmName": "[concat('labvm-', parameters('DeploymentID'))]",
+    "vmName": "[concat('svm-', parameters('DeploymentID'))]",
     "computerName": "LabVM",
-    "nsgName": "[concat('labvm-', parameters('DeploymentID'), '-nsg')]",
-    "vnetName": "[concat('labvm-', parameters('DeploymentID'), '-vnet')]",
-    "nicName": "[concat('labvm-', parameters('DeploymentID'), '-nic')]",
-    "publicIpName": "[concat('labvmip', uniqueString(resourceGroup().id))]",
+    "nsgName": "[concat('svm-', parameters('DeploymentID'), '-nsg')]",
+    "vnetName": "[concat('svm-', parameters('DeploymentID'), '-vnet')]",
+    "nicName": "[concat('svm-', parameters('DeploymentID'), '-nic')]",
+    "publicIpName": "[concat('svm-', parameters('DeploymentID'))]",
     "scripturlLabVM": "https://raw.githubusercontent.com/himanshumalik-spektra/template-test/refs/heads/defender-for-cloud-lab-template/SIEM-Sentinel-Deploy-Defender-for-Cloud/scripts/psscript-01.ps1",
     "arg1LabVM": "[concat(' -AzureUserName ', parameters('AzureUserName'), ' -AzurePassword ', parameters('AzurePassword'))]",
     "arg2LabVM": "[concat(' -AzureTenantID ', variables('AzureTenantID'), ' -AzureSubscriptionID ', variables('AzureSubscriptionID'))]",
@@ -90,8 +107,19 @@
       "name": "[variables('vnetName')]",
       "location": "[variables('location')]",
       "properties": {
-        "addressSpace": { "addressPrefixes": [ "10.0.0.0/16" ] },
-        "subnets": [ { "name": "subnet", "properties": { "addressPrefix": "10.0.0.0/24" } } ]
+        "addressSpace": {
+          "addressPrefixes": [
+            "10.0.0.0/16"
+          ]
+        },
+        "subnets": [
+          {
+            "name": "subnet",
+            "properties": {
+              "addressPrefix": "10.0.0.0/24"
+            }
+          }
+        ]
       }
     },
     {
@@ -99,10 +127,14 @@
       "apiVersion": "2024-05-01",
       "name": "[variables('publicIpName')]",
       "location": "[variables('location')]",
-      "sku": { "name": "Standard" },
+      "sku": {
+        "name": "Standard"
+      },
       "properties": {
         "publicIPAllocationMethod": "Static",
-        "dnsSettings": { "domainNameLabel": "[variables('publicIpName')]" }
+        "dnsSettings": {
+          "domainNameLabel": "[variables('publicIpName')]"
+        }
       }
     },
     {
@@ -121,12 +153,18 @@
             "name": "ipconfig1",
             "properties": {
               "privateIPAllocationMethod": "Dynamic",
-              "subnet": { "id": "[resourceId('Microsoft.Network/virtualNetworks/subnets', variables('vnetName'), 'subnet')]" },
-              "publicIPAddress": { "id": "[resourceId('Microsoft.Network/publicIPAddresses', variables('publicIpName'))]" }
+              "subnet": {
+                "id": "[resourceId('Microsoft.Network/virtualNetworks/subnets', variables('vnetName'), 'subnet')]"
+              },
+              "publicIPAddress": {
+                "id": "[resourceId('Microsoft.Network/publicIPAddresses', variables('publicIpName'))]"
+              }
             }
           }
         ],
-        "networkSecurityGroup": { "id": "[resourceId('Microsoft.Network/networkSecurityGroups', variables('nsgName'))]" }
+        "networkSecurityGroup": {
+          "id": "[resourceId('Microsoft.Network/networkSecurityGroups', variables('nsgName'))]"
+        }
       }
     },
     {
@@ -134,19 +172,25 @@
       "apiVersion": "2024-11-01",
       "name": "[variables('vmName')]",
       "location": "[variables('location')]",
-      "dependsOn": [ "[resourceId('Microsoft.Network/networkInterfaces', variables('nicName'))]" ],
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/networkInterfaces', variables('nicName'))]"
+      ],
       "plan": {
         "name": "win2022mssd",
         "publisher": "spektra",
         "product": "cloudlabs-windows-jumpvm"
       },
       "properties": {
-        "hardwareProfile": { "vmSize": "Standard_D4s_v5" },
+        "hardwareProfile": {
+          "vmSize": "Standard_D4s_v5"
+        },
         "osProfile": {
           "computerName": "[variables('computerName')]",
           "adminUsername": "[parameters('adminUsername')]",
           "adminPassword": "[parameters('adminPassword')]",
-          "windowsConfiguration": { "provisionVMAgent": true }
+          "windowsConfiguration": {
+            "provisionVMAgent": true
+          }
         },
         "userData": "[base64(variables('userdataLabVM'))]",
         "storageProfile": {
@@ -159,11 +203,17 @@
           "osDisk": {
             "createOption": "FromImage",
             "diskSizeGB": 128,
-            "managedDisk": { "storageAccountType": "Premium_LRS" }
+            "managedDisk": {
+              "storageAccountType": "Premium_LRS"
+            }
           }
         },
         "networkProfile": {
-          "networkInterfaces": [ { "id": "[resourceId('Microsoft.Network/networkInterfaces', variables('nicName'))]" } ]
+          "networkInterfaces": [
+            {
+              "id": "[resourceId('Microsoft.Network/networkInterfaces', variables('nicName'))]"
+            }
+          ]
         }
       }
     }
@@ -173,37 +223,33 @@
       "type": "string",
       "value": "[parameters('DeploymentID')]"
     },
-    "LabVM Admin Username": {
-      "type": "string",
-      "value": "[parameters('adminUsername')]"
-    },
-    "LabVM Admin Password": {
-      "type": "string",
-      "value": "[parameters('adminPassword')]"
-    },
-    "LabVM DNS Name": {
+    "VM DNS name": {
       "type": "string",
       "value": "[reference(resourceId('Microsoft.Network/publicIPAddresses', variables('publicIpName'))).dnsSettings.fqdn]"
     },
-    "Region": {
+    "Resource group Region": {
       "type": "string",
       "value": "[resourceGroup().location]"
     },
-    "Trainer Username": {
+    "VM Username": {
       "type": "string",
-      "value": "[parameters('trainerUserName')]"
+      "value": "[parameters('adminUsername')]"
     },
-    "Trainer Password": {
+    "VM Password": {
       "type": "string",
-      "value": "[parameters('trainerUserPassword')]"
-    },
-    "VM1 Username": {
-      "type": "string",
-      "value": "Administrator"
+      "value": "[parameters('adminPassword')]"
     },
     "VM1 Password": {
       "type": "string",
       "value": "[parameters('adminPassword')]"
+    },
+    "Subscription ID": {
+      "type": "string",
+      "value": "[variables('AzureSubscriptionID')]"
+    },
+    "Trainer Password": {
+      "type": "string",
+      "value": "[parameters('trainerUserPassword')]"
     }
   }
 }
