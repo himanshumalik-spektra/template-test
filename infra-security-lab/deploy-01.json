@@ -1,0 +1,893 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "AzureUserName": {
+      "type": "string"
+    },
+    "AzurePassword": {
+      "type": "securestring"
+    },
+    "DeploymentID": {
+      "type": "string"
+    },
+    "ODLID": {
+      "type": "string"
+    },
+    "trainerUserPassword": {
+      "type": "securestring"
+    },
+    "diskStorageType": {
+      "defaultValue": "Standard_LRS",
+      "allowedValues": [
+        "Standard_LRS",
+        "Premium_LRS"
+      ],
+      "type": "string"
+    },
+    "vmAdminUsername": {
+      "type": "string"
+    },
+    "vmAdminPassword": {
+      "type": "securestring"
+    },
+    "azuserobjectid": {
+      "type": "string"
+    },
+    "trainerUserName": {
+      "type": "string"
+    },
+    "resourceGroup": {
+      "type": "string",
+      "metadata": {
+        "description": "Name of the resource group this template deploys into (FirewallVM-rg)."
+      }
+    },
+    "azureFirewallName": {
+      "type": "string"
+    },
+    "azureFirewallTier": {
+      "type": "string"
+    },
+    "vnetName": {
+      "type": "string"
+    },
+    "vnetAddressSpace": {
+      "type": "string"
+    },
+    "firewallsubnetName": {
+      "type": "string",
+      "defaultValue": "AzureFirewallSubnet",
+      "allowedValues": [
+        "AzureFirewallSubnet"
+      ],
+      "metadata": {
+        "description": "Azure Firewall requires its subnet to be named exactly AzureFirewallSubnet."
+      }
+    },
+    "firewallsubnetAddressSpace": {
+      "type": "string"
+    },
+    "firewallpublicIpAddressName": {
+      "type": "string"
+    },
+    "applicationGatewayName": {
+      "type": "string"
+    },
+    "tier": {
+      "type": "string"
+    },
+    "skuSize": {
+      "type": "string"
+    },
+    "capacity": {
+      "type": "int",
+      "defaultValue": 2
+    },
+    "agpublicIpAddressName": {
+      "type": "string"
+    },
+    "agsubnetName": {
+      "type": "string"
+    },
+    "sku": {
+      "type": "string"
+    },
+    "allocationMethod": {
+      "type": "string"
+    },
+    "resourceName": {
+      "type": "string",
+      "metadata": {
+        "description": "Name of the Application Gateway WAF policy."
+      }
+    },
+    "emailId": {
+      "type": "string",
+      "defaultValue": " ",
+      "metadata": {
+        "description": "User email ID of the person launching the lab, from GET-USER-EMAIL-ID."
+      }
+    },
+    "AppID": {
+      "type": "string"
+    },
+    "AppSecret": {
+      "type": "securestring"
+    }
+  },
+  "variables": {
+    "AzureSubscriptionID": "[subscription().subscriptionId]",
+    "AzureTenantID": "[subscription().tenantId]",
+    "location": "[resourceGroup().location]",
+    "scriptBaseUrl": "https://raw.githubusercontent.com/himanshumalik-spektra/template-test/ignite2026-template-fixes/infra-security-lab/scripts/",
+    "vnetId": "[resourceId('Microsoft.Network/virtualNetworks', parameters('vnetName'))]",
+    "publicIPRef": "[resourceId('Microsoft.Network/publicIPAddresses', parameters('agpublicIpAddressName'))]",
+    "subnetRef": "[resourceId('Microsoft.Network/virtualNetworks/subnets', parameters('vnetName'), parameters('agsubnetName'))]",
+    "subnetRef1": "[resourceId('Microsoft.Network/virtualNetworks/subnets', parameters('vnetName'), 'FirewallVMsubnet')]",
+    "applicationGatewayId": "[resourceId('Microsoft.Network/applicationGateways', parameters('applicationGatewayName'))]",
+    "jumphost": "FirewallVM",
+    "networkInterfaceName1": "[concat(variables('jumphost'), '-nic')]",
+    "virtualMachineSize": "Standard_D2s_v5",
+    "cloudlabsCommon": "[concat(' -AzureUserName ', parameters('AzureUserName'), ' -AzurePassword ', parameters('AzurePassword'), ' -vmAdminPassword ', parameters('vmAdminPassword'), ' -AzureTenantID ', variables('AzureTenantID'), ' -AzureSubscriptionID ', variables('AzureSubscriptionID'), ' -ODLID ', parameters('ODLID'), ' -DeploymentID ', parameters('DeploymentID'), ' -azuserobjectid ', parameters('azuserobjectid'), ' -JumpVMName ', variables('jumphost'), ' -AppID ', parameters('AppID'), ' -AppSecret ', parameters('AppSecret'))]",
+    "Enable-CloudLabsEmbeddedShadow": "[concat(' -vmAdminUsername ', parameters('vmAdminUsername'), ' -trainerUserName ', parameters('trainerUserName'), ' -trainerUserPassword ', parameters('trainerUserPassword'))]",
+    "labExtras": "[concat(' -Location ', variables('location'), ' -ResourceGroupName ', resourceGroup().name)]",
+    "vmPublicIpDnsName": "[concat('firewallvm', uniqueString(resourceGroup().id))]",
+    "publicIpAddressName1": "[concat(variables('jumphost'), '-pip')]",
+    "networkSecurityGroupName1": "[concat(variables('jumphost'), '-nsg')]",
+    "keyVaultName": "[concat('fw-quick-', parameters('DeploymentID'))]",
+    "storageAccountName": "[concat('nsglogs', parameters('DeploymentID'))]",
+    "dhcpOption": {
+      "dnsServers": [
+        "48.216.235.241"
+      ]
+    },
+    "dhcpOptions": "[if(contains(parameters('emailId'), 'tcs.com'), variables('dhcpOption'), json('null'))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.OperationalInsights/workspaces",
+      "apiVersion": "2023-09-01",
+      "name": "log-analytics",
+      "location": "[variables('location')]",
+      "properties": {
+        "sku": {
+          "name": "PerGB2018"
+        },
+        "retentionInDays": 30,
+        "features": {
+          "enableLogAccessUsingOnlyResourcePermissions": true
+        }
+      }
+    },
+    {
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+      "apiVersion": "2023-01-31",
+      "name": "DemoIdentity",
+      "location": "[variables('location')]"
+    },
+    {
+      "type": "Microsoft.KeyVault/vaults",
+      "apiVersion": "2026-02-01",
+      "name": "[variables('keyVaultName')]",
+      "location": "[variables('location')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'DemoIdentity')]"
+      ],
+      "properties": {
+        "enabledForDeployment": false,
+        "enabledForDiskEncryption": false,
+        "enabledForTemplateDeployment": false,
+        "enableRbacAuthorization": false,
+        "tenantId": "[subscription().tenantId]",
+        "accessPolicies": [
+          {
+            "objectId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'DemoIdentity'), '2023-01-31').principalId]",
+            "tenantId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'DemoIdentity'), '2023-01-31').tenantId]",
+            "permissions": {
+              "secrets": [
+                "get",
+                "list"
+              ]
+            }
+          }
+        ],
+        "sku": {
+          "name": "standard",
+          "family": "A"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Network/routeTables",
+      "apiVersion": "2024-05-01",
+      "name": "firewallroute",
+      "location": "[variables('location')]",
+      "properties": {
+        "routes": [],
+        "disableBgpRoutePropagation": false
+      }
+    },
+    {
+      "type": "Microsoft.Network/publicIPAddresses",
+      "apiVersion": "2024-05-01",
+      "name": "BastionPublicIP",
+      "location": "[variables('location')]",
+      "sku": {
+        "name": "Standard"
+      },
+      "properties": {
+        "publicIPAllocationMethod": "Static"
+      }
+    },
+    {
+      "type": "Microsoft.Network/virtualNetworks",
+      "apiVersion": "2024-05-01",
+      "name": "[parameters('vnetName')]",
+      "location": "[variables('location')]",
+      "properties": {
+        "addressSpace": {
+          "addressPrefixes": [
+            "[parameters('vnetAddressSpace')]"
+          ]
+        },
+        "subnets": [
+          {
+            "name": "[parameters('firewallsubnetName')]",
+            "properties": {
+              "addressPrefix": "[parameters('firewallsubnetAddressSpace')]"
+            }
+          },
+          {
+            "name": "[parameters('agsubnetName')]",
+            "properties": {
+              "addressPrefix": "10.0.1.0/24"
+            }
+          },
+          {
+            "name": "FirewallVMsubnet",
+            "properties": {
+              "addressPrefix": "10.0.2.0/24"
+            }
+          },
+          {
+            "name": "AzureBastionSubnet",
+            "properties": {
+              "addressPrefix": "10.0.20.0/24"
+            }
+          }
+        ],
+        "dhcpOptions": "[variables('dhcpOptions')]"
+      },
+      "tags": {}
+    },
+    {
+      "type": "Microsoft.Network/bastionHosts",
+      "apiVersion": "2024-05-01",
+      "name": "Bastion",
+      "location": "[variables('location')]",
+      "sku": {
+        "name": "Basic"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/virtualNetworks', parameters('vnetName'))]",
+        "[resourceId('Microsoft.Network/publicIPAddresses', 'BastionPublicIP')]"
+      ],
+      "properties": {
+        "ipConfigurations": [
+          {
+            "name": "BastionIpConfiguration",
+            "properties": {
+              "subnet": {
+                "id": "[resourceId('Microsoft.Network/virtualNetworks/subnets', parameters('vnetName'), 'AzureBastionSubnet')]"
+              },
+              "publicIPAddress": {
+                "id": "[resourceId('Microsoft.Network/publicIPAddresses', 'BastionPublicIP')]"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/publicIPAddresses",
+      "apiVersion": "2024-05-01",
+      "name": "[variables('publicIpAddressName1')]",
+      "location": "[variables('location')]",
+      "sku": {
+        "name": "Standard"
+      },
+      "properties": {
+        "publicIPAllocationMethod": "Static",
+        "dnsSettings": {
+          "domainNameLabel": "[variables('vmPublicIpDnsName')]"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "apiVersion": "2024-05-01",
+      "name": "[variables('networkSecurityGroupName1')]",
+      "location": "[variables('location')]",
+      "properties": {
+        "securityRules": [
+          {
+            "name": "default-allow-rdp",
+            "properties": {
+              "priority": 110,
+              "protocol": "Tcp",
+              "access": "Allow",
+              "direction": "Inbound",
+              "sourceAddressPrefix": "*",
+              "sourcePortRange": "*",
+              "destinationAddressPrefix": "*",
+              "destinationPortRange": "3389"
+            }
+          },
+          {
+            "name": "Port_80",
+            "properties": {
+              "description": "Allow WEB",
+              "protocol": "Tcp",
+              "sourcePortRange": "*",
+              "destinationPortRange": "80",
+              "sourceAddressPrefix": "Internet",
+              "destinationAddressPrefix": "*",
+              "access": "Allow",
+              "priority": 101,
+              "direction": "Inbound"
+            }
+          },
+          {
+            "name": "Port_443",
+            "properties": {
+              "description": "Allow WEB1",
+              "protocol": "Tcp",
+              "sourcePortRange": "*",
+              "destinationPortRange": "443",
+              "sourceAddressPrefix": "Internet",
+              "destinationAddressPrefix": "*",
+              "access": "Allow",
+              "priority": 102,
+              "direction": "Inbound"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/networkInterfaces",
+      "apiVersion": "2024-05-01",
+      "name": "[variables('networkInterfaceName1')]",
+      "location": "[variables('location')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/virtualNetworks', parameters('vnetName'))]",
+        "[resourceId('Microsoft.Network/publicIPAddresses', variables('publicIpAddressName1'))]",
+        "[resourceId('Microsoft.Network/networkSecurityGroups', variables('networkSecurityGroupName1'))]"
+      ],
+      "properties": {
+        "ipConfigurations": [
+          {
+            "name": "ipconfig1",
+            "properties": {
+              "subnet": {
+                "id": "[variables('subnetRef1')]"
+              },
+              "privateIPAllocationMethod": "Dynamic",
+              "publicIPAddress": {
+                "id": "[resourceId('Microsoft.Network/publicIPAddresses', variables('publicIpAddressName1'))]"
+              }
+            }
+          }
+        ],
+        "networkSecurityGroup": {
+          "id": "[resourceId('Microsoft.Network/networkSecurityGroups', variables('networkSecurityGroupName1'))]"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Compute/virtualMachines",
+      "apiVersion": "2024-03-01",
+      "name": "[variables('jumphost')]",
+      "location": "[variables('location')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/networkInterfaces', variables('networkInterfaceName1'))]"
+      ],
+      "properties": {
+        "osProfile": {
+          "computerName": "[variables('jumphost')]",
+          "adminUsername": "[parameters('vmAdminUsername')]",
+          "adminPassword": "[parameters('vmAdminPassword')]",
+          "windowsConfiguration": {
+            "provisionVMAgent": true
+          }
+        },
+        "hardwareProfile": {
+          "vmSize": "[variables('virtualMachineSize')]"
+        },
+        "storageProfile": {
+          "imageReference": {
+            "publisher": "MicrosoftWindowsServer",
+            "offer": "WindowsServer",
+            "sku": "2019-Datacenter",
+            "version": "latest"
+          },
+          "osDisk": {
+            "name": "[concat(variables('jumphost'), 'OSDisk')]",
+            "createOption": "FromImage",
+            "managedDisk": {
+              "storageAccountType": "[parameters('diskStorageType')]"
+            }
+          }
+        },
+        "networkProfile": {
+          "networkInterfaces": [
+            {
+              "id": "[resourceId('Microsoft.Network/networkInterfaces', variables('networkInterfaceName1'))]"
+            }
+          ]
+        }
+      },
+      "resources": [
+        {
+          "type": "extensions",
+          "apiVersion": "2024-03-01",
+          "name": "winExtension",
+          "location": "[variables('location')]",
+          "dependsOn": [
+            "[resourceId('Microsoft.Compute/virtualMachines', variables('jumphost'))]"
+          ],
+          "tags": {
+            "displayName": "VM Extension"
+          },
+          "properties": {
+            "publisher": "Microsoft.Compute",
+            "type": "CustomScriptExtension",
+            "typeHandlerVersion": "1.10",
+            "autoUpgradeMinorVersion": true,
+            "settings": {
+              "fileUris": [
+                "[concat(variables('scriptBaseUrl'), 'psscript-01.ps1')]",
+                "https://experienceazure.blob.core.windows.net/templates/cloudlabs-common/cloudlabs-windows-functions.ps1"
+              ]
+            },
+            "protectedSettings": {
+              "commandToExecute": "[concat('powershell.exe -ExecutionPolicy Unrestricted -File psscript-01.ps1', variables('cloudlabsCommon'), variables('Enable-CloudLabsEmbeddedShadow'), variables('labExtras'))]"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "Microsoft.Network/publicIPAddresses",
+      "apiVersion": "2024-05-01",
+      "name": "[parameters('firewallpublicIpAddressName')]",
+      "location": "[variables('location')]",
+      "sku": {
+        "name": "Standard"
+      },
+      "properties": {
+        "publicIPAllocationMethod": "Static"
+      },
+      "tags": {}
+    },
+    {
+      "type": "Microsoft.Network/firewallPolicies",
+      "apiVersion": "2024-05-01",
+      "name": "firewallpolicy",
+      "location": "[variables('location')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'DemoIdentity')]"
+      ],
+      "identity": {
+        "type": "UserAssigned",
+        "userAssignedIdentities": {
+          "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'DemoIdentity')]": {}
+        }
+      },
+      "properties": {
+        "sku": {
+          "tier": "Premium"
+        },
+        "intrusionDetection": {
+          "mode": "Alert",
+          "configuration": {
+            "signatureOverrides": [
+              {
+                "id": "2024897",
+                "mode": "Deny"
+              },
+              {
+                "id": "2024898",
+                "mode": "Alert"
+              }
+            ],
+            "bypassTrafficSettings": [
+              {
+                "name": "SecretBypass",
+                "protocol": "TCP",
+                "sourceAddresses": [
+                  "*"
+                ],
+                "destinationAddresses": [
+                  "1.1.1.1"
+                ],
+                "destinationPorts": [
+                  "80"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Network/firewallPolicies/ruleCollectionGroups",
+      "apiVersion": "2024-05-01",
+      "name": "firewallpolicy/PolicyRules",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/firewallPolicies', 'firewallpolicy')]"
+      ],
+      "properties": {
+        "priority": 200,
+        "ruleCollections": [
+          {
+            "name": "AllowWeb",
+            "priority": 101,
+            "ruleCollectionType": "FirewallPolicyFilterRuleCollection",
+            "action": {
+              "type": "Allow"
+            },
+            "rules": [
+              {
+                "ruleType": "ApplicationRule",
+                "name": "AllowAzure",
+                "protocols": [
+                  {
+                    "protocolType": "Https",
+                    "port": 443
+                  }
+                ],
+                "targetFqdns": [
+                  "*azure.com",
+                  "*microsoft.com"
+                ],
+                "sourceAddresses": [
+                  "*"
+                ],
+                "terminateTLS": true
+              },
+              {
+                "ruleType": "ApplicationRule",
+                "name": "AllowNews",
+                "protocols": [
+                  {
+                    "protocolType": "Https",
+                    "port": 443
+                  }
+                ],
+                "webCategories": [
+                  "business",
+                  "webbasedemail"
+                ],
+                "sourceAddresses": [
+                  "*"
+                ],
+                "terminateTLS": true
+              }
+            ]
+          },
+          {
+            "name": "BlockPage",
+            "priority": 100,
+            "ruleCollectionType": "FirewallPolicyFilterRuleCollection",
+            "action": {
+              "type": "Deny"
+            },
+            "rules": [
+              {
+                "ruleType": "ApplicationRule",
+                "name": "BlockAzureEvents",
+                "protocols": [
+                  {
+                    "protocolType": "Https",
+                    "port": 443
+                  }
+                ],
+                "targetUrls": [
+                  "azure.microsoft.com/en-us/community/events",
+                  "azure.microsoft.com/en-us/community/events/*"
+                ],
+                "sourceAddresses": [
+                  "*"
+                ],
+                "terminateTLS": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/azureFirewalls",
+      "apiVersion": "2024-05-01",
+      "name": "[parameters('azureFirewallName')]",
+      "location": "[variables('location')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/publicIPAddresses', parameters('firewallpublicIpAddressName'))]",
+        "[resourceId('Microsoft.Network/virtualNetworks', parameters('vnetName'))]",
+        "[resourceId('Microsoft.Network/firewallPolicies', 'firewallpolicy')]",
+        "[resourceId('Microsoft.Network/firewallPolicies/ruleCollectionGroups', 'firewallpolicy', 'PolicyRules')]"
+      ],
+      "properties": {
+        "ipConfigurations": [
+          {
+            "name": "[parameters('firewallpublicIpAddressName')]",
+            "properties": {
+              "subnet": {
+                "id": "[resourceId(parameters('resourceGroup'), 'Microsoft.Network/virtualNetworks/subnets', parameters('vnetName'), parameters('firewallsubnetName'))]"
+              },
+              "publicIPAddress": {
+                "id": "[resourceId(parameters('resourceGroup'), 'Microsoft.Network/publicIPAddresses', parameters('firewallpublicIpAddressName'))]"
+              }
+            }
+          }
+        ],
+        "sku": {
+          "name": "AZFW_VNet",
+          "tier": "[parameters('azureFirewallTier')]"
+        },
+        "firewallPolicy": {
+          "id": "[resourceId(parameters('resourceGroup'), 'Microsoft.Network/firewallPolicies', 'firewallpolicy')]"
+        }
+      },
+      "tags": {}
+    },
+    {
+      "type": "Microsoft.Network/publicIPAddresses",
+      "apiVersion": "2024-05-01",
+      "name": "[parameters('agpublicIpAddressName')]",
+      "location": "[variables('location')]",
+      "sku": {
+        "name": "[parameters('sku')]"
+      },
+      "properties": {
+        "publicIPAllocationMethod": "[parameters('allocationMethod')]"
+      }
+    },
+    {
+      "type": "Microsoft.Network/applicationGateways",
+      "apiVersion": "2024-05-01",
+      "name": "[parameters('applicationGatewayName')]",
+      "location": "[variables('location')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/publicIPAddresses', parameters('agpublicIpAddressName'))]",
+        "[resourceId('Microsoft.Network/virtualNetworks', parameters('vnetName'))]"
+      ],
+      "tags": {},
+      "properties": {
+        "sku": {
+          "name": "[parameters('skuSize')]",
+          "tier": "[parameters('tier')]",
+          "capacity": "[parameters('capacity')]"
+        },
+        "gatewayIPConfigurations": [
+          {
+            "name": "appGatewayIpConfig",
+            "properties": {
+              "subnet": {
+                "id": "[variables('subnetRef')]"
+              }
+            }
+          }
+        ],
+        "frontendIPConfigurations": [
+          {
+            "name": "appGwPublicFrontendIp",
+            "properties": {
+              "publicIPAddress": {
+                "id": "[variables('publicIPRef')]"
+              }
+            }
+          }
+        ],
+        "frontendPorts": [
+          {
+            "name": "port_80",
+            "properties": {
+              "port": 80
+            }
+          }
+        ],
+        "backendAddressPools": [
+          {
+            "name": "AGBackend",
+            "properties": {
+              "backendAddresses": []
+            }
+          },
+          {
+            "name": "AGBackendtarget",
+            "properties": {
+              "backendAddresses": []
+            }
+          }
+        ],
+        "backendHttpSettingsCollection": [
+          {
+            "name": "Backendsettings",
+            "properties": {
+              "port": 80,
+              "protocol": "Http",
+              "cookieBasedAffinity": "Disabled",
+              "requestTimeout": 20
+            }
+          }
+        ],
+        "httpListeners": [
+          {
+            "name": "AGListener",
+            "properties": {
+              "frontendIPConfiguration": {
+                "id": "[concat(variables('applicationGatewayId'), '/frontendIPConfigurations/appGwPublicFrontendIp')]"
+              },
+              "frontendPort": {
+                "id": "[concat(variables('applicationGatewayId'), '/frontendPorts/port_80')]"
+              },
+              "protocol": "Http"
+            }
+          }
+        ],
+        "requestRoutingRules": [
+          {
+            "name": "AGRoutingrule",
+            "properties": {
+              "ruleType": "Basic",
+              "priority": 100,
+              "httpListener": {
+                "id": "[concat(variables('applicationGatewayId'), '/httpListeners/AGListener')]"
+              },
+              "backendAddressPool": {
+                "id": "[concat(variables('applicationGatewayId'), '/backendAddressPools/AGBackendtarget')]"
+              },
+              "backendHttpSettings": {
+                "id": "[concat(variables('applicationGatewayId'), '/backendHttpSettingsCollection/Backendsettings')]"
+              }
+            }
+          }
+        ],
+        "enableHttp2": false,
+        "sslCertificates": [],
+        "probes": []
+      }
+    },
+    {
+      "type": "Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolicies",
+      "apiVersion": "2024-05-01",
+      "name": "[parameters('resourceName')]",
+      "location": "[variables('location')]",
+      "tags": {},
+      "properties": {
+        "customRules": [],
+        "policySettings": {
+          "fileUploadLimitInMb": 100,
+          "maxRequestBodySizeInKb": 128,
+          "mode": "Detection",
+          "requestBodyCheck": true,
+          "state": "Enabled"
+        },
+        "managedRules": {
+          "exclusions": [],
+          "managedRuleSets": [
+            {
+              "ruleSetType": "OWASP",
+              "ruleSetVersion": "3.2",
+              "ruleGroupOverrides": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-05-01",
+      "name": "[variables('storageAccountName')]",
+      "location": "[variables('location')]",
+      "sku": {
+        "name": "Standard_LRS"
+      },
+      "kind": "StorageV2",
+      "properties": {
+        "accessTier": "Hot",
+        "minimumTlsVersion": "TLS1_2"
+      }
+    },
+    {
+      "type": "Microsoft.Web/serverfarms",
+      "apiVersion": "2023-12-01",
+      "name": "[format('ASP-FirewallVMrg-{0}', parameters('DeploymentID'))]",
+      "location": "[variables('location')]",
+      "kind": "linux",
+      "properties": {
+        "reserved": true
+      },
+      "sku": {
+        "name": "B1",
+        "tier": "Basic",
+        "size": "B1",
+        "capacity": 1
+      },
+      "tags": {
+        "purpose": "JuiceShopAppServicePlan"
+      }
+    },
+    {
+      "type": "Microsoft.Web/sites",
+      "apiVersion": "2023-12-01",
+      "name": "[format('OWASP-MainJump{0}', parameters('DeploymentID'))]",
+      "location": "[variables('location')]",
+      "kind": "app,linux,container",
+      "dependsOn": [
+        "[resourceId('Microsoft.Web/serverfarms', format('ASP-FirewallVMrg-{0}', parameters('DeploymentID')))]"
+      ],
+      "properties": {
+        "serverFarmId": "[resourceId('Microsoft.Web/serverfarms', format('ASP-FirewallVMrg-{0}', parameters('DeploymentID')))]",
+        "siteConfig": {
+          "linuxFxVersion": "DOCKER|bkimminich/juice-shop:latest"
+        }
+      },
+      "tags": {
+        "purpose": "OWASP-Main"
+      }
+    },
+    {
+      "type": "Microsoft.Web/sites",
+      "apiVersion": "2023-12-01",
+      "name": "[format('OWASP-Stage{0}', parameters('DeploymentID'))]",
+      "location": "[variables('location')]",
+      "kind": "app,linux,container",
+      "dependsOn": [
+        "[resourceId('Microsoft.Web/serverfarms', format('ASP-FirewallVMrg-{0}', parameters('DeploymentID')))]"
+      ],
+      "properties": {
+        "serverFarmId": "[resourceId('Microsoft.Web/serverfarms', format('ASP-FirewallVMrg-{0}', parameters('DeploymentID')))]",
+        "siteConfig": {
+          "linuxFxVersion": "DOCKER|bkimminich/juice-shop:latest"
+        }
+      },
+      "tags": {
+        "purpose": "OWASP-Stage"
+      }
+    }
+  ],
+  "outputs": {
+    "JumpVM Admin Username": {
+      "type": "string",
+      "value": "[parameters('vmAdminUsername')]"
+    },
+    "JumpVM Admin Password": {
+      "type": "string",
+      "value": "[parameters('vmAdminPassword')]"
+    },
+    "Trainer Password": {
+      "type": "string",
+      "value": "[parameters('trainerUserPassword')]"
+    },
+    "JumpVM DNS Name": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Network/publicIPAddresses', variables('publicIpAddressName1')), '2024-05-01').dnsSettings.fqdn]"
+    },
+    "Region": {
+      "type": "string",
+      "value": "[resourceGroup().location]"
+    },
+    "Deployment ID": {
+      "type": "string",
+      "value": "[parameters('DeploymentID')]"
+    },
+    "Trainer Username": {
+      "type": "string",
+      "value": "[parameters('trainerUserName')]"
+    }
+  }
+}

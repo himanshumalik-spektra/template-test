@@ -1,0 +1,93 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "resourceGroup": {
+      "value": "FirewallVM-rg"
+    },
+    "vmAdminUsername": {
+      "value": "demouser"
+    },
+    "vmAdminPassword": {
+      "value": "GEN-PASSWORD"
+    },
+    "AzureUserName": {
+      "value": "GET-AZUSER-UPN"
+    },
+    "AzurePassword": {
+      "value": "GET-AZUSER-PASSWORD"
+    },
+    "ODLID": {
+      "value": "GET-ODL-ID"
+    },
+    "DeploymentID": {
+      "value": "GET-DEPLOYMENT-ID"
+    },
+    "azuserobjectid": {
+      "value": "GET-AZUSER-OBJECTID"
+    },
+    "trainerUserName": {
+      "value": "trainer"
+    },
+    "trainerUserPassword": {
+      "value": "GEN-PASSWORD"
+    },
+    "azureFirewallName": {
+      "value": "AzureFirewall"
+    },
+    "azureFirewallTier": {
+      "value": "Premium"
+    },
+    "vnetName": {
+      "value": "vnet"
+    },
+    "vnetAddressSpace": {
+      "value": "10.0.0.0/16"
+    },
+    "firewallsubnetAddressSpace": {
+      "value": "10.0.0.0/24"
+    },
+    "firewallpublicIpAddressName": {
+      "value": "firewallIP"
+    },
+    "firewallsubnetName": {
+      "value": "AzureFirewallSubnet"
+    },
+    "applicationGatewayName": {
+      "value": "ApplicationGateway"
+    },
+    "tier": {
+      "value": "WAF_v2"
+    },
+    "skuSize": {
+      "value": "WAF_v2"
+    },
+    "capacity": {
+      "value": 2
+    },
+    "agsubnetName": {
+      "value": "ApplicationGatewaySubnet"
+    },
+    "agpublicIpAddressName": {
+      "value": "AGFrontendIP"
+    },
+    "sku": {
+      "value": "Standard"
+    },
+    "allocationMethod": {
+      "value": "Static"
+    },
+    "resourceName": {
+      "value": "firewallpolicy"
+    },
+    "emailId": {
+      "value": "GET-USER-EMAIL-ID"
+    },
+    "AppID": {
+      "value": "GET-SERVICEPRINCIPAL-APPLICATION-ID"
+    },
+    "AppSecret": {
+      "value": "GET-SERVICEPRINCIPAL-SECRET"
+    }
+  }
+}
