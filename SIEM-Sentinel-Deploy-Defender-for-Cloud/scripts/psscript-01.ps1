@@ -72,17 +72,17 @@ try {
     . $common
     $ErrorActionPreference = 'Stop'
 
-    # ==== Mandatory CloudLabs sequence
-    # The library functions are written for ErrorActionPreference Continue: on the jump-VM image
-    # Set-ExecutionPolicy inside WindowsServerCommon reports an override "Security error" and
-    # New-LocalUser reports an existing 'instructor' account. Under Stop either one aborted the
-    # whole setup (test deployment 2527210). Run the sequence under Continue, then go back to Stop.
+    # ==== Mandatory CloudLabs sequence (library functions expect ErrorActionPreference Continue)
     $ErrorActionPreference = 'Continue'
-    # On a re-run, Set-ExecutionPolicy in WindowsServerCommon throws a terminating "Security error"
-    # (the policy is already overridden at a more specific scope); log it and carry on.
-    try { WindowsServerCommon } catch { Write-Warning "WindowsServerCommon: $($_.Exception.Message)" }
-    CloudLabsManualAgent Install
-    CreateCredFile $AzureUserName $AzurePassword $AzureTenantID $AzureSubscriptionID $DeploymentID
+    # On a re-run (runuserdata started again), Set-ExecutionPolicy inside these functions throws a
+    # terminating "Security error" because the policy is already overridden at a more specific
+    # scope. Log each failure as a warning so one library call cannot abort the lab setup.
+    function Invoke-CloudLabsStep([string]$Name, [scriptblock]$Step) {
+        try { & $Step } catch { Write-Warning "$Name : $($_.Exception.Message)" }
+    }
+    Invoke-CloudLabsStep 'WindowsServerCommon' { WindowsServerCommon }
+    Invoke-CloudLabsStep 'CloudLabsManualAgent Install' { CloudLabsManualAgent Install }
+    Invoke-CloudLabsStep 'CreateCredFile' { CreateCredFile $AzureUserName $AzurePassword $AzureTenantID $AzureSubscriptionID $DeploymentID }
     # The win2019 jump-VM image already contains the 'instructor' account: reset it to the
     # Trainer Password so the instructor shadow uses the value shown in the Trainer Password output.
     $existingTrainer = Get-LocalUser -Name $trainerUserName -ErrorAction SilentlyContinue
@@ -91,9 +91,8 @@ try {
         $existingTrainer | Enable-LocalUser
         Add-LocalGroupMember -Group 'Administrators' -Member $trainerUserName -ErrorAction SilentlyContinue
     }
-    try { Enable-CloudLabsEmbeddedShadow $vmAdminUsername $trainerUserName $trainerUserPassword }
-    catch { Write-Warning "Enable-CloudLabsEmbeddedShadow: $($_.Exception.Message)" }
-    InstallModernVmValidator
+    Invoke-CloudLabsStep 'Enable-CloudLabsEmbeddedShadow' { Enable-CloudLabsEmbeddedShadow $vmAdminUsername $trainerUserName $trainerUserPassword }
+    Invoke-CloudLabsStep 'InstallModernVmValidator' { InstallModernVmValidator }
     $ErrorActionPreference = 'Stop'
 
     New-Item -ItemType Directory -Path 'C:\LabFiles' -Force | Out-Null
