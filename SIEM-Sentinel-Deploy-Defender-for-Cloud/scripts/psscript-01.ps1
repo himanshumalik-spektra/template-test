@@ -78,7 +78,9 @@ try {
     # New-LocalUser reports an existing 'instructor' account. Under Stop either one aborted the
     # whole setup (test deployment 2527210). Run the sequence under Continue, then go back to Stop.
     $ErrorActionPreference = 'Continue'
-    WindowsServerCommon
+    # On a re-run, Set-ExecutionPolicy in WindowsServerCommon throws a terminating "Security error"
+    # (the policy is already overridden at a more specific scope); log it and carry on.
+    try { WindowsServerCommon } catch { Write-Warning "WindowsServerCommon: $($_.Exception.Message)" }
     CloudLabsManualAgent Install
     CreateCredFile $AzureUserName $AzurePassword $AzureTenantID $AzureSubscriptionID $DeploymentID
     # The win2019 jump-VM image already contains the 'instructor' account: reset it to the
@@ -89,7 +91,8 @@ try {
         $existingTrainer | Enable-LocalUser
         Add-LocalGroupMember -Group 'Administrators' -Member $trainerUserName -ErrorAction SilentlyContinue
     }
-    Enable-CloudLabsEmbeddedShadow $vmAdminUsername $trainerUserName $trainerUserPassword
+    try { Enable-CloudLabsEmbeddedShadow $vmAdminUsername $trainerUserName $trainerUserPassword }
+    catch { Write-Warning "Enable-CloudLabsEmbeddedShadow: $($_.Exception.Message)" }
     InstallModernVmValidator
     $ErrorActionPreference = 'Stop'
 
