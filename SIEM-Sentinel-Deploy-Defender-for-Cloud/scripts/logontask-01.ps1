@@ -59,16 +59,41 @@ try {
 
     Import-Module Hyper-V
 
+    # At the first logon after the reboot, the Hyper-V Virtual Machine Management service (vmms)
+    # can still be starting; New-VMSwitch then fails with "object not found" (test deployment
+    # 2527210). Wait for it, bounded to 5 minutes.
+    $vmmsReady = $false
+    for ($i = 0; $i -lt 30 -and -not $vmmsReady; $i++) {
+        try {
+            Start-Service -Name vmms -ErrorAction SilentlyContinue
+            $null = Get-VMHost -ErrorAction Stop
+            $null = Get-VMSwitch -ErrorAction Stop
+            $vmmsReady = $true
+        }
+        catch { Start-Sleep -Seconds 10 }
+    }
+    if (-not $vmmsReady) { throw 'Hyper-V Virtual Machine Management service was not ready after 5 minutes' }
+    Start-Sleep -Seconds 15
+
     if (-not (Test-Path $secretPath)) { throw "VM1 credential file missing ($secretPath)" }
     $vm1Password = [IO.File]::ReadAllText($secretPath)
     $vm1Cred = New-Object System.Management.Automation.PSCredential('Administrator', (ConvertTo-SecureString $vm1Password -AsPlainText -Force))
 
     # ==== 1. Internal switch + NAT (idempotent)
     Write-Host '==== Hyper-V switch and NAT'
-    if (-not (Get-VMSwitch -Name $switchName -ErrorAction SilentlyContinue)) {
-        New-VMSwitch -Name $switchName -SwitchType Internal | Out-Null
+    for ($attempt = 1; $attempt -le 3 -and -not (Get-VMSwitch -Name $switchName -ErrorAction SilentlyContinue); $attempt++) {
+        try { New-VMSwitch -Name $switchName -SwitchType Internal -ErrorAction Stop | Out-Null }
+        catch {
+            if ($attempt -eq 3) { throw }
+            Write-Warning "New-VMSwitch attempt $attempt failed: $($_.Exception.Message)"
+            Start-Sleep -Seconds 30
+        }
     }
-    $hostAdapter = Get-NetAdapter | Where-Object { $_.Name -eq "vEthernet ($switchName)" }
+    $hostAdapter = $null
+    for ($i = 0; $i -lt 12 -and -not $hostAdapter; $i++) {
+        $hostAdapter = Get-NetAdapter | Where-Object { $_.Name -eq "vEthernet ($switchName)" }
+        if (-not $hostAdapter) { Start-Sleep -Seconds 5 }
+    }
     if (-not $hostAdapter) { throw "Host adapter vEthernet ($switchName) not found" }
     if (-not (Get-NetIPAddress -InterfaceIndex $hostAdapter.ifIndex -IPAddress $hostIp -ErrorAction SilentlyContinue)) {
         New-NetIPAddress -IPAddress $hostIp -PrefixLength 24 -InterfaceIndex $hostAdapter.ifIndex | Out-Null
