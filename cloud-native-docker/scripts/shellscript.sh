@@ -1,4 +1,4 @@
-﻿#Get the Username
+#Get the Username
 export SUDOUSER=$1
 export HOME=/home/$1
 #Install Docker nodejs
