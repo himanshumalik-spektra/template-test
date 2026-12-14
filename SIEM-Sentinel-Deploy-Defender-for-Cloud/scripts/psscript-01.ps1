@@ -76,7 +76,18 @@ try {
     WindowsServerCommon
     CloudLabsManualAgent Install
     CreateCredFile $AzureUserName $AzurePassword $AzureTenantID $AzureSubscriptionID $DeploymentID
+    # The win2019 jump-VM image already contains the 'instructor' account, and the library's
+    # New-LocalUser then throws "User instructor already exists" under ErrorActionPreference Stop.
+    # Reset the existing account to the Trainer Password and let the library finish the shadow setup.
+    $existingTrainer = Get-LocalUser -Name $trainerUserName -ErrorAction SilentlyContinue
+    if ($existingTrainer) {
+        $existingTrainer | Set-LocalUser -Password (ConvertTo-SecureString $trainerUserPassword -AsPlainText -Force)
+        $existingTrainer | Enable-LocalUser
+        Add-LocalGroupMember -Group 'Administrators' -Member $trainerUserName -ErrorAction SilentlyContinue
+    }
+    $ErrorActionPreference = 'Continue'
     Enable-CloudLabsEmbeddedShadow $vmAdminUsername $trainerUserName $trainerUserPassword
+    $ErrorActionPreference = 'Stop'
     InstallModernVmValidator
 
     New-Item -ItemType Directory -Path 'C:\LabFiles' -Force | Out-Null
