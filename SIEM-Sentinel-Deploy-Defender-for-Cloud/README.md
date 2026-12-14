@@ -9,7 +9,7 @@ Status: **not deployed yet.** Run one test deployment before publishing (see "Te
 
 | Item | Detail |
 |---|---|
-| Lab VM | `svm-<DeploymentID>` (same name and DNS label as the earlier lab02 template), Spektra `cloudlabs-windows-jumpvm` / `win2022mssd` / `24.04.01`, `Standard_D4s_v5`, Premium SSD 128 GB, no Trusted Launch (security type left at the API default, Standard) |
+| Lab VM | `svm-<DeploymentID>` (same name and DNS label as the earlier lab02 template), Spektra `cloudlabs-windows-jumpvm` / `win2022mssd` / `latest` (24.04.01 does not exist; pin a real version once known), `Standard_D4s_v5`, Premium SSD 128 GB, no Trusted Launch (security type left at the API default, Standard) |
 | Network | NSG (RDP 3389, and 2179 for the CloudLabs "Enable Hyper-V Guest VMs over HTTPS" option, as in the earlier lab02 template), VNet 10.0.0.0/16, Standard public IP with DNS label, NIC |
 | Hyper-V | Role + Hyper-V Manager, internal switch `VM1-NAT`, NAT 192.168.100.0/24 (host 192.168.100.1) |
 | VM1 | Nested Windows Server 2022 Datacenter evaluation, Generation 1, 2 vCPU, 4 GB, IP 192.168.100.10, left **running** |

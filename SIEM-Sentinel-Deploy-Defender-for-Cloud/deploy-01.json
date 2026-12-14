@@ -211,7 +211,7 @@
             "publisher": "Spektra",
             "offer": "cloudlabs-windows-jumpvm",
             "sku": "win2022mssd",
-            "version": "24.04.01"
+            "version": "latest"
           },
           "osDisk": {
             "createOption": "FromImage",
