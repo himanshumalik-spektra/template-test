@@ -97,6 +97,19 @@
               "sourceAddressPrefix": "*",
               "destinationAddressPrefix": "*"
             }
+          },
+          {
+            "name": "allow-hyperv-vmconnect",
+            "properties": {
+              "priority": 1010,
+              "access": "Allow",
+              "direction": "Inbound",
+              "protocol": "Tcp",
+              "sourcePortRange": "*",
+              "destinationPortRange": "2179",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "*"
+            }
           }
         ]
       }
