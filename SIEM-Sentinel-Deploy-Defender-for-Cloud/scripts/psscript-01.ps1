@@ -73,22 +73,25 @@ try {
     $ErrorActionPreference = 'Stop'
 
     # ==== Mandatory CloudLabs sequence
+    # The library functions are written for ErrorActionPreference Continue: on the jump-VM image
+    # Set-ExecutionPolicy inside WindowsServerCommon reports an override "Security error" and
+    # New-LocalUser reports an existing 'instructor' account. Under Stop either one aborted the
+    # whole setup (test deployment 2527210). Run the sequence under Continue, then go back to Stop.
+    $ErrorActionPreference = 'Continue'
     WindowsServerCommon
     CloudLabsManualAgent Install
     CreateCredFile $AzureUserName $AzurePassword $AzureTenantID $AzureSubscriptionID $DeploymentID
-    # The win2019 jump-VM image already contains the 'instructor' account, and the library's
-    # New-LocalUser then throws "User instructor already exists" under ErrorActionPreference Stop.
-    # Reset the existing account to the Trainer Password and let the library finish the shadow setup.
+    # The win2019 jump-VM image already contains the 'instructor' account: reset it to the
+    # Trainer Password so the instructor shadow uses the value shown in the Trainer Password output.
     $existingTrainer = Get-LocalUser -Name $trainerUserName -ErrorAction SilentlyContinue
     if ($existingTrainer) {
         $existingTrainer | Set-LocalUser -Password (ConvertTo-SecureString $trainerUserPassword -AsPlainText -Force)
         $existingTrainer | Enable-LocalUser
         Add-LocalGroupMember -Group 'Administrators' -Member $trainerUserName -ErrorAction SilentlyContinue
     }
-    $ErrorActionPreference = 'Continue'
     Enable-CloudLabsEmbeddedShadow $vmAdminUsername $trainerUserName $trainerUserPassword
-    $ErrorActionPreference = 'Stop'
     InstallModernVmValidator
+    $ErrorActionPreference = 'Stop'
 
     New-Item -ItemType Directory -Path 'C:\LabFiles' -Force | Out-Null
     if ($common -ne 'C:\LabFiles\cloudlabs-windows-functions.ps1') {
