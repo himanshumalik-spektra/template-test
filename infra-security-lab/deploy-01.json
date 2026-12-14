@@ -142,7 +142,8 @@
         "48.216.235.241"
       ]
     },
-    "dhcpOptions": "[if(contains(parameters('emailId'), 'tcs.com'), variables('dhcpOption'), json('null'))]"
+    "dhcpOptions": "[if(contains(parameters('emailId'), 'tcs.com'), variables('dhcpOption'), json('null'))]",
+    "baselineWafPolicyName": "appgw-baseline-wafpolicy"
   },
   "resources": [
     {
@@ -656,13 +657,43 @@
       }
     },
     {
+      "type": "Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolicies",
+      "apiVersion": "2024-05-01",
+      "name": "[variables('baselineWafPolicyName')]",
+      "location": "[variables('location')]",
+      "tags": {
+        "purpose": "Baseline policy so the WAF_v2 gateway can be created. Learners associate firewallpolicy in Task 1."
+      },
+      "properties": {
+        "customRules": [],
+        "policySettings": {
+          "fileUploadLimitInMb": 100,
+          "maxRequestBodySizeInKb": 128,
+          "mode": "Detection",
+          "requestBodyCheck": true,
+          "state": "Enabled"
+        },
+        "managedRules": {
+          "exclusions": [],
+          "managedRuleSets": [
+            {
+              "ruleSetType": "OWASP",
+              "ruleSetVersion": "3.2",
+              "ruleGroupOverrides": []
+            }
+          ]
+        }
+      }
+    },
+    {
       "type": "Microsoft.Network/applicationGateways",
       "apiVersion": "2024-05-01",
       "name": "[parameters('applicationGatewayName')]",
       "location": "[variables('location')]",
       "dependsOn": [
         "[resourceId('Microsoft.Network/publicIPAddresses', parameters('agpublicIpAddressName'))]",
-        "[resourceId('Microsoft.Network/virtualNetworks', parameters('vnetName'))]"
+        "[resourceId('Microsoft.Network/virtualNetworks', parameters('vnetName'))]",
+        "[resourceId('Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolicies', variables('baselineWafPolicyName'))]"
       ],
       "tags": {},
       "properties": {
@@ -670,6 +701,9 @@
           "name": "[parameters('skuSize')]",
           "tier": "[parameters('tier')]",
           "capacity": "[parameters('capacity')]"
+        },
+        "firewallPolicy": {
+          "id": "[resourceId('Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolicies', variables('baselineWafPolicyName'))]"
         },
         "gatewayIPConfigurations": [
           {
