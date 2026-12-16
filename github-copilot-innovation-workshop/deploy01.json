@@ -149,13 +149,13 @@
             "autoUpgradeMinorVersion": "true",
             "settings": {
               "fileUris": [
-                "https://experienceazure.blob.core.windows.net/templates/github-copilot-innovation-workshop/updated081024/psscript01.ps1",
+                "https://raw.githubusercontent.com/himanshumalik-spektra/template-test/github-copilot-innovation-workshop-emu-provisioning/github-copilot-innovation-workshop/psscript01.ps1",
                 "https://experienceazure.blob.core.windows.net/templates/cloudlabs-common/cloudlabs-windows-functions.ps1",
                 "https://experienceazure.blob.core.windows.net/templates/cloudlabs-common/Request-GitHubProvisioning.ps1"
               ]
             },
             "protectedSettings": {
-              "commandToExecute": "[concat('powershell.exe -ExecutionPolicy Unrestricted -File github-copilot-innovation-workshop/updated081024/psscript01.ps1', variables('cloudlabsCommon'), variables('Enable-CloudLabsEmbeddedShadow'))]"
+              "commandToExecute": "[concat('powershell.exe -ExecutionPolicy Unrestricted -File template-test/github-copilot-innovation-workshop-emu-provisioning/github-copilot-innovation-workshop/psscript01.ps1', variables('cloudlabsCommon'), variables('Enable-CloudLabsEmbeddedShadow'))]"
             }
           }
         }
