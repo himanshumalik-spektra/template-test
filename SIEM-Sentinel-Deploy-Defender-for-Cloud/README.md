@@ -35,14 +35,10 @@ SIEM-Sentinel-Deploy-Defender-for-Cloud/
 
 ## Platform steps
 
-0. **Testing from GitHub (current setting):** `scripturlLabVM` in `deploy-01.json` and `$templateBaseUrl` in
-   `psscript-01.ps1` point at the raw GitHub files on the `defender-for-cloud-lab-template` branch of
-   `himanshumalik-spektra/template-test` (the repo must stay public for the VM to download them).
-   Switch both back to the blob paths below before publishing.
-1. **Upload** the folder to the template blob so the paths are exactly
-   `https://experienceazure.blob.core.windows.net/templates/SIEM-Sentinel-Deploy-Defender-for-Cloud/scripts/psscript-01.ps1`
-   and `.../scripts/logontask-01.ps1`. If you use another folder name, change `scripturlLabVM` in
-   `deploy-01.json` and `$templateBaseUrl` in `psscript-01.ps1` to match.
+1. **Upload** the files to the template blob so the paths are exactly
+   `https://experienceazure.blob.core.windows.net/templates/siem-with-sentinel-sandbox/lab02/deploy-01.json`,
+   `.../lab02/deploy-01.parameters.json`, `.../lab02/scripts/psscript-01.ps1` and `.../lab02/scripts/logontask-01.ps1`.
+   `scripturlLabVM` in `deploy-01.json` and `$templateBaseUrl` in `psscript-01.ps1` already point there.
 2. **Register** every file in `AZ-Templates.deployproj` (CloudEasyTemplates):
    ```xml
    <Content Include="SIEM-Sentinel-Deploy-Defender-for-Cloud\deploy-01.json"><CopyToOutputDirectory>Always</CopyToOutputDirectory></Content>
