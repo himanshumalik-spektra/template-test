@@ -7,7 +7,7 @@ Updated copies of the CloudLabs templates for the Microsoft Azure Infrastructure
 | 11275 (RG - 01) | FirewallVM-rg | deploy-01.json | deploy-01.parameters.json |
 | 8067 (RG - 02) | Labvm | deploy-02.json | deploy-02.parameters.json |
 
-The CustomScriptExtension downloads `scripts/psscript-01.ps1` and `scripts/psscript-02.ps1` from this branch (variable `scriptBaseUrl` in each template). `cloudlabs-windows-functions.ps1` still comes from the shared `experienceazure` blob.
+The CustomScriptExtension downloads `scripts/psscript-01.ps1` and `scripts/psscript-02.ps1` from the CloudLabs blob `https://experienceazure.blob.core.windows.net/templates/infra-security-lab/scripts/` (variable `scriptBaseUrl` in each template), together with the shared `cloudlabs-common/cloudlabs-windows-functions.ps1`. Upload the files in this folder to `templates/infra-security-lab/` on that blob, keeping the `scripts/` subfolder, before deploying.
 
 ## Changes (December 2026)
 

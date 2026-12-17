@@ -55,7 +55,7 @@
     "AzureSubscriptionID": "[subscription().subscriptionId]",
     "AzureTenantID": "[subscription().tenantId]",
     "location": "[resourceGroup().location]",
-    "scriptBaseUrl": "https://raw.githubusercontent.com/himanshumalik-spektra/template-test/ignite2026-template-fixes/infra-security-lab/scripts/",
+    "scriptBaseUrl": "https://experienceazure.blob.core.windows.net/templates/infra-security-lab/scripts/",
     "cloudlabsCommon": "[concat(' -AzureUserName ', parameters('AzureUserName'), ' -AzurePassword ', parameters('AzurePassword'), ' -AzureTenantID ', variables('AzureTenantID'), ' -AzureSubscriptionID ', variables('AzureSubscriptionID'), ' -ODLID ', parameters('ODLID'), ' -DeploymentID ', parameters('DeploymentID'), ' -azuserobjectid ', parameters('azuserobjectid'), ' -vmAdminPassword ', parameters('vmAdminPassword'), ' -AppID ', parameters('AppID'), ' -AppSecret ', parameters('AppSecret'))]",
     "Enable-CloudLabsEmbeddedShadow": "[concat(' -vmAdminUsername ', parameters('vmAdminUsername'), ' -trainerUserName ', parameters('trainerUserName'), ' -trainerUserPassword ', parameters('trainerUserPassword'))]",
     "subnetPrefix": "10.0.0.0/24",

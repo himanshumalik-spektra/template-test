@@ -120,7 +120,7 @@
     "AzureSubscriptionID": "[subscription().subscriptionId]",
     "AzureTenantID": "[subscription().tenantId]",
     "location": "[resourceGroup().location]",
-    "scriptBaseUrl": "https://raw.githubusercontent.com/himanshumalik-spektra/template-test/ignite2026-template-fixes/infra-security-lab/scripts/",
+    "scriptBaseUrl": "https://experienceazure.blob.core.windows.net/templates/infra-security-lab/scripts/",
     "vnetId": "[resourceId('Microsoft.Network/virtualNetworks', parameters('vnetName'))]",
     "publicIPRef": "[resourceId('Microsoft.Network/publicIPAddresses', parameters('agpublicIpAddressName'))]",
     "subnetRef": "[resourceId('Microsoft.Network/virtualNetworks/subnets', parameters('vnetName'), parameters('agsubnetName'))]",
