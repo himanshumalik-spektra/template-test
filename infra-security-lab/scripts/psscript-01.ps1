@@ -48,7 +48,7 @@ function Update-PathFromRegistry {
 }
 
 # Import common functions.
-# Blob fileUris keep their folder (cloudlabs-common\...), GitHub raw fileUris land flat, so probe both, then download as a last resort.
+# Blob fileUris keep their folder below the container (cloudlabs-common\...); files from other hosts land flat. Probe both, then download as a last resort.
 $path = (Get-Location).Path
 $commonCandidates = @(
     (Join-Path $path "cloudlabs-common\cloudlabs-windows-functions.ps1"),

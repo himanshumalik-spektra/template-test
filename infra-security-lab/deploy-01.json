@@ -453,7 +453,7 @@
               ]
             },
             "protectedSettings": {
-              "commandToExecute": "[concat('powershell.exe -ExecutionPolicy Unrestricted -File psscript-01.ps1', variables('cloudlabsCommon'), variables('Enable-CloudLabsEmbeddedShadow'), variables('labExtras'))]"
+              "commandToExecute": "[concat('powershell.exe -ExecutionPolicy Unrestricted -File infra-security-lab/scripts/psscript-01.ps1', variables('cloudlabsCommon'), variables('Enable-CloudLabsEmbeddedShadow'), variables('labExtras'))]"
             }
           }
         }
