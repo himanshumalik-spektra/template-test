@@ -43,7 +43,7 @@ $PSBoundParameters.GetEnumerator() | Where-Object { $_.Key -notmatch 'Password' 
 $ProgressPreference = 'SilentlyContinue'
 
 # ==== Lab constants
-# Folder of this template (GitHub raw, test branch). Switch to the CloudLabs template blob before publishing.
+# Folder of this template on the CloudLabs template blob (scripts/ holds psscript-01.ps1 and logontask-01.ps1).
 $templateBaseUrl = 'https://experienceazure.blob.core.windows.net/templates/siem-with-sentinel-sandbox/lab02'
 # Windows Server 2022 Datacenter evaluation VHD (English), "VHD download" on
 # https://www.microsoft.com/evalcenter/download-windows-server-2022
