@@ -1,0 +1,394 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "adminUsername": {
+      "type": "string",
+      "metadata": {
+        "description": "Username for the Virtual Machine."
+      }
+    },
+    "adminPassword": {
+      "type": "securestring",
+      "metadata": {
+        "description": "Password for the Virtual Machine."
+      }
+    },
+    "AzureUserName": {
+      "type": "string",
+      "metadata": {
+        "description": "AzureUserName, AzurePassword, DeploymentID parameters are required for Azure Creds file, Must use in all Windows LabVMs "
+      }
+    },
+    "AzurePassword": {
+      "type": "securestring"
+    },
+    "ODLID": {
+      "type": "string"
+    },
+    "DeploymentID": {
+      "type": "string"
+    },
+    "InstallCloudLabsShadow": {
+      "type": "string",
+      "defaultValue": "yes",
+      "allowedValues": [
+        "yes",
+        "no"
+      ],
+      "metadata": {
+        "description": "Required for CloudlabsShadow, value should be yes if you want to install otherwise no"
+      }
+    },
+    "trainerUserName": {
+      "type": "string"
+    },
+    "trainerUserPassword": {
+      "type": "string"
+    },
+    "location": {
+      "type": "String",
+      "defaultValue": "[resourceGroup().location]"
+    },
+    "resourceGroup": {
+      "type": "String",
+      "defaultValue": "[resourceGroup().name]"
+    },
+    "baseName": {
+      "type": "String",
+      "defaultValue": "OnPremServer"
+    },
+    "ddosProtectionPlanEnabled": {
+      "type": "Bool",
+      "defaultValue": false
+    },
+    "sqlServerName": {
+      "defaultValue": "parts",
+      "type": "string",
+      "maxLength": 25,
+      "metadata": {
+        "description": "Enter name to assign to the Azure SQL Database server."
+      }
+    },
+    "emailId": {
+      "type": "string",
+      "defaultValue": " ",
+      "metadata": "This will get the User Email ID who will be launching the lab from the parameter file using GET-USER-EMAIL-ID"
+    },
+    "imageGallerySubscriptionId": {
+      "type": "string",
+      "metadata": {
+        "description": "Compute Gallery image for the Hyper-V host"
+      }
+    },
+    "imageGalleryResourceGroup": {
+      "type": "string",
+      "metadata": {
+        "description": "Compute Gallery image for the Hyper-V host"
+      },
+      "defaultValue": "cloudlabs-mgmt"
+    },
+    "imageGalleryName": {
+      "type": "string",
+      "metadata": {
+        "description": "Compute Gallery image for the Hyper-V host"
+      },
+      "defaultValue": "LabGallery"
+    },
+    "imageDefinitionName": {
+      "type": "string",
+      "metadata": {
+        "description": "Compute Gallery image for the Hyper-V host"
+      },
+      "defaultValue": "Migrate-Secure-Workload"
+    },
+    "imageVersion": {
+      "type": "string",
+      "metadata": {
+        "description": "Compute Gallery image for the Hyper-V host"
+      },
+      "defaultValue": "0.0.8"
+    },
+    "vmSize": {
+      "type": "string",
+      "defaultValue": "Standard_D8s_v5",
+      "allowedValues": [
+        "Standard_D8s_v5",
+        "Standard_D8ds_v5"
+      ],
+      "metadata": {
+        "description": "Nested virtualization needs a Dv5-series size. Fallback: Standard_D8ds_v5"
+      }
+    }
+  },
+  "variables": {
+    "cloudlabsCommon": "[concat(' -AzureUserName ', parameters('AzureUserName'), ' -AzurePassword ', parameters('AzurePassword'), ' -AzureTenantID ', variables('AzureTenantID'), ' -AzureSubscriptionID ', variables('AzureSubscriptionID'),' -odlId ', parameters('ODLID'), ' -DeploymentID ', parameters('DeploymentID'), ' -adminPassword ', parameters('adminPassword'))]",
+    "Enable-CloudLabsEmbeddedShadow": "[concat(' -vmAdminUsername ', parameters('adminUsername'), ' -trainerUserName ', parameters('trainerUserName'), ' -trainerUserPassword ', parameters('trainerUserPassword'))]",
+    "AzureSubscriptionID": "[subscription().subscriptionId]",
+    "AzureTenantID": "[subscription().tenantId]",
+    "smarthotelhostVMname": "[concat('labvm-',parameters('DeploymentID'))]",
+    "smarthotelhostNICname": "hostvmnic",
+    "smartHostelHostDnsName": "[concat('hostvm',parameters('DeploymentID'))]",
+    "smarthotelhostOSdisk": "[concat(variables('smarthotelhostVMname'),'_OsDisk')]",
+    "publicIPAddressName": "hostvmip",
+    "smarthotelVnetName": "hostvmvnet",
+    "smarthotelPrefix": "10.0.0.0/16",
+    "smarthotelSubnetPrefix": "10.0.0.0/24",
+    "smarthotelSubnetName": "hostvmsubnet",
+    "smarthotelhostNSGName": "hostvmnsg",
+    "githubBranchName": "azure-catalyst-day1",
+    "webCustomScriptFileName": "configure-webvm.ps1",
+    "webCustomScriptUri": "[concat('https://raw.githubusercontent.com/himanshumalik-spektra/template-test/', variables('githubBranchName'),'/', variables('webCustomScriptFileName'))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Compute/virtualMachines",
+      "name": "[variables('smarthotelhostVMname')]",
+      "apiVersion": "2019-07-01",
+      "location": "[resourceGroup().location]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/networkInterfaces', variables('smarthotelhostNICname'))]"
+      ],
+      "tags": {},
+      "properties": {
+        "hardwareProfile": {
+          "vmSize": "[parameters('vmSize')]"
+        },
+        "storageProfile": {
+          "imageReference": {
+            "id": "[concat('/subscriptions/',parameters('imageGallerySubscriptionId'),'/resourceGroups/',parameters('imageGalleryResourceGroup'),'/providers/Microsoft.Compute/galleries/',parameters('imageGalleryName'),'/images/',parameters('imageDefinitionName'),'/versions/',parameters('imageVersion'))]"
+          },
+          "osDisk": {
+            "createOption": "fromImage",
+            "name": "[variables('smarthotelhostOSdisk')]",
+            "diskSizeGB": 256,
+            "managedDisk": {
+              "storageAccountType": "Premium_LRS"
+            }
+          }
+        },
+        "networkProfile": {
+          "networkInterfaces": [
+            {
+              "id": "[resourceId('Microsoft.Network/networkInterfaces', variables('smarthotelhostNICname'))]"
+            }
+          ]
+        }
+      },
+      "resources": [
+        {
+          "name": "CustomSciptExtension",
+          "type": "extensions",
+          "apiVersion": "2019-07-01",
+          "location": "[resourceGroup().location]",
+          "tags": {
+            "displayName": "ConfigureHost"
+          },
+          "properties": {
+            "publisher": "Microsoft.Compute",
+            "type": "CustomScriptExtension",
+            "typeHandlerVersion": "1.8",
+            "autoUpgradeMinorVersion": true,
+            "settings": {
+              "fileUris": [
+                "[variables('webCustomScriptUri')]",
+                "https://experienceazure.blob.core.windows.net/templates/cloudlabs-common/cloudlabs-windows-functions.ps1"
+              ],
+              "commandToExecute": "[concat('powershell -ExecutionPolicy Unrestricted -File ',variables('webCustomScriptFileName'), variables('cloudlabsCommon'), variables('Enable-CloudLabsEmbeddedShadow'))]"
+            }
+          },
+          "dependsOn": [
+            "[concat('Microsoft.Compute/virtualMachines/', variables('smarthotelhostVMname'))]"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Microsoft.Network/networkInterfaces",
+      "name": "[variables('smarthotelhostNICname')]",
+      "apiVersion": "2019-07-01",
+      "location": "[resourceGroup().location]",
+      "tags": {},
+      "properties": {
+        "ipConfigurations": [
+          {
+            "name": "ipconfig1",
+            "properties": {
+              "privateIPAllocationMethod": "Dynamic",
+              "publicIPAddress": {
+                "id": "[resourceId('Microsoft.Network/publicIPAddresses', variables('publicIPAddressName'))]"
+              },
+              "subnet": {
+                "id": "[resourceId('Microsoft.Network/virtualNetworks/subnets', variables('smarthotelVnetName'), variables('smarthotelSubnetname'))]"
+              },
+              "primary": true,
+              "privateIPAddressVersion": "IPv4"
+            }
+          }
+        ],
+        "networkSecurityGroup": {
+          "id": "[resourceId('Microsoft.Network/networkSecurityGroups', variables('smarthotelhostNSGName'))]"
+        },
+        "primary": true,
+        "virtualMachine": {
+          "id": "[resourceId('Microsoft.Compute/virtualMachines', variables('smarthotelhostVMname'))]"
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/publicIPAddresses', variables('publicIPAddressName'))]",
+        "[resourceId('Microsoft.Network/virtualNetworks/', variables('smarthotelVnetName'))]",
+        "[resourceId('Microsoft.Network/networkSecurityGroups', variables('smarthotelhostNSGName'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "name": "[variables('smarthotelhostNSGName')]",
+      "apiVersion": "2019-02-01",
+      "location": "[resourceGroup().location]",
+      "tags": {},
+      "properties": {
+        "securityRules": [
+          {
+            "name": "RemoteDesktop",
+            "properties": {
+              "protocol": "TCP",
+              "sourcePortRange": "*",
+              "destinationPortRange": "3389",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "VirtualNetwork",
+              "access": "Allow",
+              "priority": 300,
+              "direction": "Inbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "HTTP",
+            "properties": {
+              "protocol": "TCP",
+              "sourcePortRange": "*",
+              "destinationPortRange": "80",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "VirtualNetwork",
+              "access": "Allow",
+              "priority": 310,
+              "direction": "Inbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "SSH",
+            "properties": {
+              "protocol": "TCP",
+              "sourcePortRange": "*",
+              "destinationPortRange": "22",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "VirtualNetwork",
+              "access": "Allow",
+              "priority": 320,
+              "direction": "Inbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "HypervDesktop",
+            "properties": {
+              "protocol": "TCP",
+              "sourcePortRange": "*",
+              "destinationPortRange": "2179",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "VirtualNetwork",
+              "access": "Allow",
+              "priority": 330,
+              "direction": "Inbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          }
+        ]
+      },
+      "dependsOn": []
+    },
+    {
+      "type": "Microsoft.Network/publicIPAddresses",
+      "sku": {
+        "name": "Standard",
+        "tier": "Regional"
+      },
+      "name": "[variables('publicIPAddressName')]",
+      "apiVersion": "2019-02-01",
+      "location": "[resourceGroup().location]",
+      "tags": {},
+      "properties": {
+        "publicIPAddressVersion": "IPv4",
+        "publicIPAllocationMethod": "Static",
+        "idleTimeoutInMinutes": 4,
+        "ipTags": [],
+        "dnsSettings": {
+          "domainNameLabel": "[variables('smartHostelHostDnsName')]"
+        }
+      },
+      "dependsOn": []
+    },
+    {
+      "apiVersion": "2019-09-01",
+      "type": "Microsoft.Network/virtualNetworks",
+      "name": "[variables('smarthotelVnetName')]",
+      "location": "[resourceGroup().location]",
+      "tags": {},
+      "dependsOn": [],
+      "properties": {
+        "addressSpace": {
+          "addressPrefixes": [
+            "[variables('smarthotelPrefix')]"
+          ]
+        },
+        "subnets": [
+          {
+            "name": "[variables('smarthotelSubnetName')]",
+            "properties": {
+              "addressPrefix": "[variables('smarthotelSubnetPrefix')]"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "outputs": {
+    "LabVM DNS Name": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Network/publicIPAddresses',variables('publicIpAddressName'))).dnsSettings.fqdn]"
+    },
+    "LabVM Admin Username": {
+      "type": "string",
+      "value": "[parameters('adminUsername')]"
+    },
+    "LabVM Admin Password": {
+      "type": "string",
+      "value": "[parameters('adminPassword')]"
+    },
+    "Region": {
+      "type": "string",
+      "value": "[resourceGroup().location]"
+    },
+    "DeploymentID": {
+      "type": "string",
+      "value": "[parameters('DeploymentID')]"
+    },
+    "On-prem Servers Admin Password": {
+      "type": "string",
+      "value": "demo!pass123"
+    }
+  }
+}
