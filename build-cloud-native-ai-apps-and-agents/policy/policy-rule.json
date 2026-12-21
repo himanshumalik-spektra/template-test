@@ -101,6 +101,7 @@
           {
             "field": "location",
             "notIn": [
+              "centralus",
               "eastus",
               "eastus2",
               "westeurope",

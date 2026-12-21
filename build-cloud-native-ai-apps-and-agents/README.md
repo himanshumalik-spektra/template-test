@@ -50,7 +50,7 @@ These must be configured in the CloudLabs ODL before Lab 02 works:
    - `Microsoft.App/managedEnvironments` (Express), `Microsoft.App/containerApps`, `Microsoft.App/sandboxGroups` (and child resources)
    - `Microsoft.ManagedIdentity/userAssignedIdentities`, `Microsoft.Insights/components`, `Microsoft.Authorization/roleAssignments`
    - location **westus3**
-2. **Resource providers registered:** Microsoft.App, Microsoft.CognitiveServices, Microsoft.ContainerRegistry, Microsoft.ManagedIdentity, Microsoft.OperationalInsights, Microsoft.Insights.
+2. **Resource providers registered:** Microsoft.App, Microsoft.CognitiveServices, Microsoft.ContainerRegistry, Microsoft.ManagedIdentity, Microsoft.OperationalInsights, Microsoft.Insights (Lab 02), plus Microsoft.ContainerService, Microsoft.DevHub, Microsoft.PolicyInsights, Microsoft.ServiceLinker and Microsoft.CloudShell (Lab 01; Cloud Shell warns when Microsoft.CloudShell isn't registered).
 3. **gpt-5.2 GlobalStandard quota in westus3:** at least 40K TPM per learner (the test subscription had 250K, so 6 learners per subscription at most).
 4. **Lab user RBAC:** Owner (or User Access Administrator / RBAC Administrator) on the subscription or on `lab02-rg-<DeploymentID>`, because the deployment creates role assignments.
 5. **Entra ID:** the lab user can register applications.

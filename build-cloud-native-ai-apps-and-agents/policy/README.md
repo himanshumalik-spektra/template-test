@@ -13,7 +13,7 @@ One **deny** policy that allows only what Lab 01 (Contoso Air on AKS Automatic) 
 | Check | Allowed |
 |---|---|
 | Resource types | 90 types: lab VM + networking, AKS Automatic and its node resources, ACR, Key Vault, managed identities + federated credentials, Service Connector, Azure OpenAI / Foundry (accounts, projects, connections, capability hosts, deployments), Container Apps (Express environments, apps, **sandboxGroups** and children), Log Analytics, Application Insights, Azure Monitor workspace, data collection rules, alerts, Grafana, storage (Cloud Shell) |
-| Locations | eastus, eastus2, westeurope (Lab 01), **westus3** (Lab 02), global |
+| Locations | centralus (lab VM), eastus, eastus2, westeurope (Lab 01), **westus3** (Lab 02), global |
 | Lab VM size | Standard_D2s_v5 / v3, Standard_D4s_v5 / v3 |
 | Container Registry SKU | Basic (Lab 02), Standard (Lab 01) |
 | Log Analytics SKU | PerGB2018 – **only checked when the request sets a SKU** (Lab 02's template doesn't, which is what the old policy blocked) |
@@ -25,7 +25,7 @@ All optional SKU fields use "exists and not in", so a request that leaves the SK
 
 ## Before using it
 
-1. **Lab VM region:** if the CloudLabs ODL deploys the VM resource group outside eastus/eastus2/westeurope/westus3, add that region to the location list in all three files.
+1. **Lab VM region:** the ODL deployed the VM in **centralus** in testing (included). If it uses another region, add it to the location list in all three files.
 2. **AKS node sizes** aren't restricted: AKS Automatic's node autoprovisioning picks VM sizes itself.
 3. **Confirm the policy aliases** in the test subscription (they're standard, but the model alias is newer):
    ```bash
