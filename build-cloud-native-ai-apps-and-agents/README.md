@@ -9,6 +9,7 @@ Everything Lab 01 needs is unchanged; the Lab 02 (Caldova / LAB722 multi-agent r
 | `deploy-01.json` | Lab VM (unchanged) + **new** empty resource group `lab02-rg-<DeploymentID>` in **westus3** + new outputs |
 | `param-01.json` | CloudLabs parameter file (same parameters as before) |
 | `scripts/psscript-01.ps1` | VM Custom Script Extension: Lab 01 setup (unchanged) + **new** Lab 02 block |
+| `policy/` | **New** custom Azure Policy for Lab 01 + Lab 02 (see `policy/README.md`) |
 | `scripts/cleanup-01.ps1` | **New** clean-up: deletes the Lab 02 Entra app registration (and optionally the Lab 02 resource group) |
 
 ## What changed
@@ -42,7 +43,7 @@ No winget is used (the image has none). Nothing for Lab 01 was removed, includin
 
 These must be configured in the CloudLabs ODL before Lab 02 works:
 
-1. **Azure Policy.** The current policy (`Cloud-Native24371-<id>-PolicyDefinition` in testing) blocked `azd up`. Allow:
+1. **Azure Policy.** The current policy (`Cloud-Native24371-<id>-PolicyDefinition` in testing) blocked `azd up`. Replace it with `policy/policy-rule.json`, which allows:
    - `Microsoft.OperationalInsights/workspaces` (the template doesn't set the PerGB2018 SKU explicitly)
    - `Microsoft.ContainerRegistry/registries` with SKU **Basic**
    - `Microsoft.CognitiveServices/accounts` kind **AIServices**, and `accounts/deployments` model **gpt-5.2** (GlobalStandard)

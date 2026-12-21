@@ -1,0 +1,312 @@
+{
+  "properties": {
+    "displayName": "Build cloud-native AI apps and agents - Day 1 (Lab 01 AKS Automatic + Lab 02 Caldova)",
+    "policyType": "Custom",
+    "mode": "All",
+    "description": "Allows only the resource types, locations, SKUs, Cognitive Services kinds and model deployments used by Lab 01 (Contoso Air on AKS Automatic, eastus/westeurope) and Lab 02 (Caldova multi-agent platform on Container Apps Express, Sandboxes and Foundry, westus3). Optional SKU fields are only checked when they're set, so templates that rely on the default SKU (Lab 02 Log Analytics) aren't blocked.",
+    "metadata": {
+      "category": "CloudLabs",
+      "version": "1.0.0"
+    },
+    "parameters": {},
+    "policyRule": {
+      "if": {
+        "anyOf": [
+          {
+            "field": "type",
+            "notIn": [
+              "Microsoft.AlertsManagement/actionRules",
+              "Microsoft.AlertsManagement/prometheusRuleGroups",
+              "Microsoft.AlertsManagement/smartDetectorAlertRules",
+              "Microsoft.App/containerApps",
+              "Microsoft.App/containerApps/revisions",
+              "Microsoft.App/containerApps/sourcecontrols",
+              "Microsoft.App/jobs",
+              "Microsoft.App/managedEnvironments",
+              "Microsoft.App/managedEnvironments/certificates",
+              "Microsoft.App/managedEnvironments/managedCertificates",
+              "Microsoft.App/managedEnvironments/storages",
+              "Microsoft.App/sandboxGroups",
+              "Microsoft.App/sandboxGroups/diskImages",
+              "Microsoft.App/sandboxGroups/sandboxes",
+              "Microsoft.App/sandboxGroups/snapshots",
+              "Microsoft.Authorization/locks",
+              "Microsoft.Authorization/roleAssignments",
+              "Microsoft.CognitiveServices/accounts",
+              "Microsoft.CognitiveServices/accounts/capabilityHosts",
+              "Microsoft.CognitiveServices/accounts/connections",
+              "Microsoft.CognitiveServices/accounts/defenderForAISettings",
+              "Microsoft.CognitiveServices/accounts/deployments",
+              "Microsoft.CognitiveServices/accounts/projects",
+              "Microsoft.CognitiveServices/accounts/projects/capabilityHosts",
+              "Microsoft.CognitiveServices/accounts/projects/connections",
+              "Microsoft.CognitiveServices/accounts/raiPolicies",
+              "Microsoft.Compute/disks",
+              "Microsoft.Compute/snapshots",
+              "Microsoft.Compute/virtualMachineScaleSets",
+              "Microsoft.Compute/virtualMachineScaleSets/extensions",
+              "Microsoft.Compute/virtualMachineScaleSets/virtualMachines",
+              "Microsoft.Compute/virtualMachines",
+              "Microsoft.Compute/virtualMachines/extensions",
+              "Microsoft.Compute/virtualMachines/runCommands",
+              "Microsoft.ContainerRegistry/registries",
+              "Microsoft.ContainerRegistry/registries/replications",
+              "Microsoft.ContainerRegistry/registries/taskRuns",
+              "Microsoft.ContainerRegistry/registries/tasks",
+              "Microsoft.ContainerRegistry/registries/webhooks",
+              "Microsoft.ContainerService/managedClusters",
+              "Microsoft.ContainerService/managedClusters/agentPools",
+              "Microsoft.ContainerService/managedClusters/maintenanceConfigurations",
+              "Microsoft.Dashboard/grafana",
+              "Microsoft.Insights/actionGroups",
+              "Microsoft.Insights/activityLogAlerts",
+              "Microsoft.Insights/autoscalesettings",
+              "Microsoft.Insights/components",
+              "Microsoft.Insights/dataCollectionEndpoints",
+              "Microsoft.Insights/dataCollectionRuleAssociations",
+              "Microsoft.Insights/dataCollectionRules",
+              "Microsoft.Insights/diagnosticSettings",
+              "Microsoft.Insights/metricAlerts",
+              "Microsoft.Insights/scheduledQueryRules",
+              "Microsoft.Insights/workbooks",
+              "Microsoft.KeyVault/vaults",
+              "Microsoft.KeyVault/vaults/accessPolicies",
+              "Microsoft.KeyVault/vaults/secrets",
+              "Microsoft.KubernetesConfiguration/extensions",
+              "Microsoft.ManagedIdentity/userAssignedIdentities",
+              "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials",
+              "Microsoft.Monitor/accounts",
+              "Microsoft.Network/applicationGateways",
+              "Microsoft.Network/dnsZones",
+              "Microsoft.Network/loadBalancers",
+              "Microsoft.Network/natGateways",
+              "Microsoft.Network/networkInterfaces",
+              "Microsoft.Network/networkSecurityGroups",
+              "Microsoft.Network/networkSecurityGroups/securityRules",
+              "Microsoft.Network/networkWatchers",
+              "Microsoft.Network/networkWatchers/flowLogs",
+              "Microsoft.Network/privateDnsZones",
+              "Microsoft.Network/privateDnsZones/virtualNetworkLinks",
+              "Microsoft.Network/privateEndpoints",
+              "Microsoft.Network/publicIPAddresses",
+              "Microsoft.Network/routeTables",
+              "Microsoft.Network/virtualNetworks",
+              "Microsoft.Network/virtualNetworks/subnets",
+              "Microsoft.OperationalInsights/workspaces",
+              "Microsoft.OperationalInsights/workspaces/tables",
+              "Microsoft.OperationsManagement/solutions",
+              "Microsoft.Portal/dashboards",
+              "Microsoft.Resources/deploymentScripts",
+              "Microsoft.Resources/deployments",
+              "Microsoft.Resources/resourceGroups",
+              "Microsoft.Security/pricings",
+              "Microsoft.ServiceLinker/linkers",
+              "Microsoft.Storage/storageAccounts",
+              "Microsoft.Storage/storageAccounts/blobServices",
+              "Microsoft.Storage/storageAccounts/fileServices",
+              "Microsoft.Storage/storageAccounts/fileServices/shares"
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "field": "location",
+                "notIn": [
+                  "eastus",
+                  "eastus2",
+                  "westeurope",
+                  "westus3",
+                  "global"
+                ]
+              },
+              {
+                "field": "location",
+                "exists": "true"
+              },
+              {
+                "field": "type",
+                "notEquals": "Microsoft.Resources/deployments"
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.Compute/virtualMachines"
+              },
+              {
+                "allOf": [
+                  {
+                    "field": "Microsoft.Compute/virtualMachines/sku.name",
+                    "exists": "true"
+                  },
+                  {
+                    "field": "Microsoft.Compute/virtualMachines/sku.name",
+                    "notIn": [
+                      "Standard_D2s_v5",
+                      "Standard_D2s_v3",
+                      "Standard_D4s_v5",
+                      "Standard_D4s_v3"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.ContainerRegistry/registries"
+              },
+              {
+                "allOf": [
+                  {
+                    "field": "Microsoft.ContainerRegistry/registries/sku.name",
+                    "exists": "true"
+                  },
+                  {
+                    "field": "Microsoft.ContainerRegistry/registries/sku.name",
+                    "notIn": [
+                      "Basic",
+                      "Standard"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.OperationalInsights/workspaces"
+              },
+              {
+                "allOf": [
+                  {
+                    "field": "Microsoft.OperationalInsights/workspaces/sku.name",
+                    "exists": "true"
+                  },
+                  {
+                    "field": "Microsoft.OperationalInsights/workspaces/sku.name",
+                    "notIn": [
+                      "PerGB2018",
+                      "pergb2018"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.CognitiveServices/accounts"
+              },
+              {
+                "anyOf": [
+                  {
+                    "field": "kind",
+                    "notIn": [
+                      "OpenAI",
+                      "AIServices"
+                    ]
+                  },
+                  {
+                    "allOf": [
+                      {
+                        "field": "Microsoft.CognitiveServices/accounts/sku.name",
+                        "exists": "true"
+                      },
+                      {
+                        "field": "Microsoft.CognitiveServices/accounts/sku.name",
+                        "notIn": [
+                          "S0"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.CognitiveServices/accounts/deployments"
+              },
+              {
+                "anyOf": [
+                  {
+                    "allOf": [
+                      {
+                        "field": "Microsoft.CognitiveServices/accounts/deployments/model.name",
+                        "exists": "true"
+                      },
+                      {
+                        "field": "Microsoft.CognitiveServices/accounts/deployments/model.name",
+                        "notIn": [
+                          "gpt-5.4-mini",
+                          "gpt-5.2"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "allOf": [
+                      {
+                        "field": "Microsoft.CognitiveServices/accounts/deployments/sku.name",
+                        "exists": "true"
+                      },
+                      {
+                        "field": "Microsoft.CognitiveServices/accounts/deployments/sku.name",
+                        "notIn": [
+                          "GlobalStandard"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "field": "Microsoft.CognitiveServices/accounts/deployments/sku.capacity",
+                    "greater": 200
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.Storage/storageAccounts"
+              },
+              {
+                "allOf": [
+                  {
+                    "field": "Microsoft.Storage/storageAccounts/sku.name",
+                    "exists": "true"
+                  },
+                  {
+                    "field": "Microsoft.Storage/storageAccounts/sku.name",
+                    "notIn": [
+                      "Standard_LRS",
+                      "Standard_GRS",
+                      "Standard_ZRS"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "deny"
+      }
+    }
+  }
+}
