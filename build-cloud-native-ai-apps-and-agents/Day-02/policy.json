@@ -1,0 +1,188 @@
+{
+  "if": {
+    "anyOf": [
+      {
+        "not": {
+          "anyOf": [
+            {
+              "field": "type",
+              "like": "Microsoft.HorizonDB/*"
+            },
+            {
+              "field": "type",
+              "like": "Microsoft.CognitiveServices/accounts/*"
+            },
+            {
+              "field": "type",
+              "like": "Microsoft.Search/searchServices/*"
+            },
+            {
+              "field": "type",
+              "like": "Microsoft.Storage/storageAccounts/*"
+            },
+            {
+              "field": "type",
+              "like": "Microsoft.App/managedEnvironments/*"
+            },
+            {
+              "field": "type",
+              "like": "Microsoft.App/containerApps/*"
+            },
+            {
+              "field": "type",
+              "in": [
+                "Microsoft.CognitiveServices/accounts",
+                "Microsoft.Search/searchServices",
+                "Microsoft.Storage/storageAccounts",
+                "Microsoft.ManagedIdentity/userAssignedIdentities",
+                "Microsoft.App/managedEnvironments",
+                "Microsoft.App/containerApps",
+                "Microsoft.Authorization/roleAssignments"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.CognitiveServices/accounts"
+          },
+          {
+            "anyOf": [
+              {
+                "not": {
+                  "field": "Microsoft.CognitiveServices/accounts/sku.name",
+                  "in": [
+                    "S0"
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "field": "kind",
+                  "in": [
+                    "OpenAI",
+                    "AIServices"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.CognitiveServices/accounts/deployments"
+          },
+          {
+            "anyOf": [
+              {
+                "not": {
+                  "field": "Microsoft.CognitiveServices/accounts/deployments/model.name",
+                  "in": [
+                    "gpt-5.4",
+                    "text-embedding-3-small",
+                    "text-embedding-3-large"
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "field": "Microsoft.CognitiveServices/accounts/deployments/sku.name",
+                  "in": [
+                    "GlobalStandard",
+                    "Standard"
+                  ]
+                }
+              },
+              {
+                "field": "Microsoft.CognitiveServices/accounts/deployments/sku.capacity",
+                "greater": 1000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Search/searchServices"
+          },
+          {
+            "not": {
+              "field": "Microsoft.Search/searchServices/sku.name",
+              "in": [
+                "basic",
+                "standard"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Storage/storageAccounts"
+          },
+          {
+            "not": {
+              "field": "Microsoft.Storage/storageAccounts/sku.name",
+              "in": [
+                "Standard_LRS"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Authorization/roleAssignments"
+          },
+          {
+            "field": "Microsoft.Authorization/roleAssignments/roleDefinitionId",
+            "notLike": "*7ca78c08-252a-4471-8644-bb5ff32d4ba0"
+          },
+          {
+            "field": "Microsoft.Authorization/roleAssignments/roleDefinitionId",
+            "notLike": "*8ebe5a00-799e-43f5-93ac-243d3dce84a7"
+          },
+          {
+            "field": "Microsoft.Authorization/roleAssignments/roleDefinitionId",
+            "notLike": "*1407120a-92aa-4202-b7e9-c0e197c71c8f"
+          },
+          {
+            "field": "Microsoft.Authorization/roleAssignments/roleDefinitionId",
+            "notLike": "*a97b65f3-24c7-4388-baec-2e87135dc908"
+          },
+          {
+            "field": "Microsoft.Authorization/roleAssignments/roleDefinitionId",
+            "notLike": "*25fbc0a9-bd7c-42a3-aa1a-3b75d497ee68"
+          },
+          {
+            "field": "Microsoft.Authorization/roleAssignments/roleDefinitionId",
+            "notLike": "*5e0bd9bd-7b93-4f28-af87-19fc36ad61bd"
+          },
+          {
+            "field": "Microsoft.Authorization/roleAssignments/roleDefinitionId",
+            "notLike": "*ba92f5b4-2d11-453d-a403-e96b0029c9fe"
+          },
+          {
+            "field": "Microsoft.Authorization/roleAssignments/roleDefinitionId",
+            "notLike": "*53ca6127-db72-4b80-b1b0-d745d6d5456d"
+          }
+        ]
+      }
+    ]
+  },
+  "then": {
+    "effect": "deny"
+  }
+}
