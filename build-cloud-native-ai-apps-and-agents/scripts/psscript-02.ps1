@@ -75,20 +75,17 @@ Function CreateCredFile($AzureUserName, $AzurePassword, $AzureTenantID, $AzureSu
 CreateCredFile $AzureUserName $AzurePassword $AzureTenantID $AzureSubscriptionID $DeploymentID
 
 # ---------------------------------------------------------------
-# Lab files (TEST BUILD)
-# Copy the Lab 3 and Lab 4 lab files from the template-test repo branch
-# (build-cloud-native-ai-apps-and-agents\labfiles); fall back to searching
-# the repo if the layout changes. The clone is only deleted if the copy
-# actually put files in the destination.
-# Production clones https://github.com/technofocus-pte/bldaiappagntsdepth.git
-# and copies 'Cloudslice\Lab files'.
+# Lab files (Day 2: Lab 03 CaseCounsel + Lab 04 Foundry IQ)
+# Copy 'Cloudslice\Lab files' from the CloudLabs repo; fall back to
+# searching the repo if the layout changes. The clone is only deleted if
+# the copy actually put files in the destination.
 # ---------------------------------------------------------------
 $labRoot     = "C:\LabFiles"
 $destination = "C:\LabFiles\lab file"
-$repoUrl     = "https://github.com/himanshumalik-spektra/template-test.git"
-$repoBranch  = "build-cloud-native-ai-apps-day2"
-$repoPath    = Join-Path $labRoot "template-test"
-$expectedSrc = Join-Path $repoPath "build-cloud-native-ai-apps-and-agents\labfiles"
+$repoUrl     = "https://github.com/CloudLabsAI-Azure/bldaiappagntsdepth.git"
+$repoBranch  = "main"
+$repoPath    = Join-Path $labRoot "bldaiappagntsdepth"
+$expectedSrc = Join-Path $repoPath "Cloudslice\Lab files"
 
 New-Item -ItemType Directory -Path $destination -Force | Out-Null
 Set-Location $labRoot

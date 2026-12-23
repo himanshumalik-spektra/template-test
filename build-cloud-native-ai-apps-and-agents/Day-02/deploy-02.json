@@ -28,8 +28,8 @@
     }
   },
   "variables": {
-    "scripturl": "https://raw.githubusercontent.com/himanshumalik-spektra/template-test/refs/heads/build-cloud-native-ai-apps-day2/build-cloud-native-ai-apps-and-agents/scripts/psscript-01.ps1",
-    "scriptPath": "psscript-01.ps1",
+    "scripturl": "https://experienceazure.blob.core.windows.net/templates/gps-sandbox/build-cloud-native-ai-apps-and-agents/scripts/psscript-02.ps1",
+    "scriptPath": "gps-sandbox/build-cloud-native-ai-apps-and-agents/scripts/psscript-02.ps1",
     "arg": "[concat(variables('arg1'),variables('arg2'),variables('arg3'),variables('arg4'),variables('arg5'))]",
     "arg1": "[concat(' -AzureUserName ', parameters('AzureUserName'), ' -AzurePassword ', parameters('AzurePassword'))]",
     "arg2": "[concat(' -AzureTenantID ', variables('AzureTenantID'), ' -AzureSubscriptionID ', variables('AzureSubscriptionID'))]",
