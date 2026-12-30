@@ -702,7 +702,7 @@
       "type": "string",
       "value": "[resourceGroup().location]"
     },
-    "Trainer Username": {
+    "Trainer username": {
       "type": "string",
       "value": "[parameters('trainerUserName')]"
     },
