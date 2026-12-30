@@ -1,0 +1,14 @@
+{
+  "Name": "Zava IQ Lab Data User",
+  "Id": null,
+  "IsCustom": true,
+  "Description": "Lets a learner use Foundry agents, search data and blob files. Use together with Owner.",
+  "Actions": [],
+  "NotActions": [],
+  "DataActions": [
+    "Microsoft.CognitiveServices/*",
+    "Microsoft.Search/searchServices/indexes/documents/*",
+    "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/*"
+  ],
+  "NotDataActions": []
+}

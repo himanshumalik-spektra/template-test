@@ -9,4 +9,6 @@ Test files for CloudLabs template #2371, "Build context-aware agents with Micros
 | `files/labfiles.zip` | Downloaded by the VM to `C:\LabFiles` |
 | `files/setup-content.zip` | Policy files the ARM setup script puts in storage |
 
+Older portal (admin.cloudlabs.ai): `learner-data-role.json` (custom role), `scripts/add-sample-mail-classic.ps1` (deployment script), `masterdoc.json` and `guide/` (draft lab guide).
+
 For testing only. Move these files to the CloudLabs blob before real classes.

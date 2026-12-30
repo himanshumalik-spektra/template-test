@@ -1,0 +1,32 @@
+[
+  {
+    "Name": "Build context-aware agents with Microsoft IQ",
+    "Language": "English",
+    "Files": [
+      {
+        "RawFilePath": "https://raw.githubusercontent.com/himanshumalik-spektra/template-test/microsoft-iq-zava-lab/microsoft-iq-zava/guide/00-getting-started.md",
+        "Order": 1
+      },
+      {
+        "RawFilePath": "https://raw.githubusercontent.com/himanshumalik-spektra/template-test/microsoft-iq-zava-lab/microsoft-iq-zava/guide/01-work-iq-meeting-prep-agent.md",
+        "Order": 2
+      },
+      {
+        "RawFilePath": "https://raw.githubusercontent.com/himanshumalik-spektra/template-test/microsoft-iq-zava-lab/microsoft-iq-zava/guide/02-fabric-iq-store-operations-agent.md",
+        "Order": 3
+      },
+      {
+        "RawFilePath": "https://raw.githubusercontent.com/himanshumalik-spektra/template-test/microsoft-iq-zava-lab/microsoft-iq-zava/guide/03-foundry-iq-compliance-agent.md",
+        "Order": 4
+      },
+      {
+        "RawFilePath": "https://raw.githubusercontent.com/himanshumalik-spektra/template-test/microsoft-iq-zava-lab/microsoft-iq-zava/guide/04-web-iq-market-watch-agent.md",
+        "Order": 5
+      },
+      {
+        "RawFilePath": "https://raw.githubusercontent.com/himanshumalik-spektra/template-test/microsoft-iq-zava-lab/microsoft-iq-zava/guide/05-store-incident-microsoft-iq-agent.md",
+        "Order": 6
+      }
+    ]
+  }
+]
