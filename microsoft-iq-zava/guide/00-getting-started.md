@@ -56,10 +56,10 @@ Open the **Environment** tab to see your credentials and resource names. You wil
 
 | Value | Your value | Used in |
 | --- | --- | --- |
-| Fabric capacity | <inject key="FabricCapacityName"></inject> | Lab 02 |
-| Foundry project | <inject key="FoundryProjectName"></inject> | Labs 02 to 05 |
-| Search service | <inject key="SearchServiceName"></inject> | Lab 03 |
-| Storage account | <inject key="StorageAccountName"></inject> | Lab 03 |
+| Fabric capacity | <inject key="FabricCapacityName" enableCopy="true"/> | Lab 02 |
+| Foundry project | <inject key="FoundryProjectName" enableCopy="true"/> | Labs 02 to 05 |
+| Search service | <inject key="SearchServiceName" enableCopy="true"/> | Lab 03 |
+| Storage account | <inject key="StorageAccountName" enableCopy="true"/> | Lab 03 |
 | Deployment ID | <inject key="DeploymentID" enableCopy="false"/> | Lab 02 |
 
 ### Signing In
@@ -72,8 +72,8 @@ Open the **Environment** tab to see your credentials and resource names. You wil
 
 2. Sign in with the following credentials if you are asked:
 
-   - **Email/Username:** <inject key="AzureAdUserEmail"></inject>
-   - **Temporary Access Pass:** <inject key="AzureAdUserPassword"></inject>
+   - **Email/Username:** <inject key="AzureAdUserEmail" enableCopy="true"/>
+   - **Temporary Access Pass:** <inject key="AzureAdUserPassword" enableCopy="true"/>
 
 3. If you see **Stay signed in?**, select **No**.
 

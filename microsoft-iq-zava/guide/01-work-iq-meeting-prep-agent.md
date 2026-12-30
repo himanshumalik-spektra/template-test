@@ -28,8 +28,8 @@ Six sample emails and one meeting were added to your lab account when the lab st
 
 2. Sign in with the following credentials:
 
-   - **Email/Username:** <inject key="AzureAdUserEmail"></inject>
-   - **Temporary Access Pass:** <inject key="AzureAdUserPassword"></inject>
+   - **Email/Username:** <inject key="AzureAdUserEmail" enableCopy="true"/>
+   - **Temporary Access Pass:** <inject key="AzureAdUserPassword" enableCopy="true"/>
 
 3. In your **Inbox**, confirm that the following six emails appear:
 

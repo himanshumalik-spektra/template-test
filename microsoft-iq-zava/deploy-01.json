@@ -650,10 +650,6 @@
     }
   ],
   "outputs": {
-    "ZavaDeploymentID": {
-      "type": "string",
-      "value": "[parameters('DeploymentID')]"
-    },
     "FoundryAccountName": {
       "type": "string",
       "value": "[variables('accountName')]"
@@ -686,17 +682,33 @@
       "type": "string",
       "value": "[reference(resourceId('Microsoft.Resources/deploymentScripts', 'ZavaContent'), '2023-08-01').outputs.backupKnowledgeBase]"
     },
-    "LabVMDNSName": {
+    "DeploymentID": {
+      "type": "string",
+      "value": "[parameters('DeploymentID')]"
+    },
+    "LabVM DNS Name": {
       "type": "string",
       "value": "[reference(resourceId('Microsoft.Network/publicIPAddresses', format('{0}-pip', variables('vmName'))), '2022-09-01').dnsSettings.fqdn]"
     },
-    "LabVMAdminUsername": {
+    "LabVM Admin Username": {
       "type": "string",
       "value": "[parameters('adminUsername')]"
     },
-    "LabVMAdminPassword": {
+    "LabVM Admin Password": {
       "type": "string",
       "value": "[parameters('adminPassword')]"
+    },
+    "Region": {
+      "type": "string",
+      "value": "[resourceGroup().location]"
+    },
+    "Trainer Username": {
+      "type": "string",
+      "value": "[parameters('trainerUserName')]"
+    },
+    "Trainer Password": {
+      "type": "string",
+      "value": "[parameters('trainerUserPassword')]"
     }
   }
 }

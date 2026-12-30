@@ -42,16 +42,16 @@ In this lab, you will create a knowledge base from six policy documents and conn
 
 2. Sign in with the following credentials if you are asked:
 
-   - **Email/Username:** <inject key="AzureAdUserEmail"></inject>
-   - **Temporary Access Pass:** <inject key="AzureAdUserPassword"></inject>
+   - **Email/Username:** <inject key="AzureAdUserEmail" enableCopy="true"/>
+   - **Temporary Access Pass:** <inject key="AzureAdUserPassword" enableCopy="true"/>
 
 3. Confirm that the **New Foundry** toggle is on.
 
-4. In the project selector, confirm that your project <inject key="FoundryProjectName"></inject> is selected.
+4. In the project selector, confirm that your project <inject key="FoundryProjectName" enableCopy="true"/> is selected.
 
 5. In the top menu, select **Build (1)**, and then select **Knowledge (2)**.
 
-6. If you are asked for a search service, select <inject key="SearchServiceName"></inject> **(1)**, and then select **Connect (2)**.
+6. If you are asked for a search service, select <inject key="SearchServiceName" enableCopy="true"/> **(1)**, and then select **Connect (2)**.
 
    [Screenshot: Knowledge page connected to the search service]
 
@@ -67,7 +67,7 @@ In this lab, you will create a knowledge base from six policy documents and conn
    | --- | --- |
    | Name | `zava-policy-documents` |
    | Description | `Current and superseded Zava Retail policies` |
-   | Storage account | <inject key="StorageAccountName"></inject> |
+   | Storage account | <inject key="StorageAccountName" enableCopy="true"/> |
    | Container | **zava-policies** |
    | Authentication type | **System assigned identity** |
    | Content extraction mode | **Minimal** |

@@ -29,12 +29,12 @@ In this lab, you will build a market watch agent that prefers official sources, 
 
 2. Sign in with the following credentials if you are asked:
 
-   - **Email/Username:** <inject key="AzureAdUserEmail"></inject>
-   - **Temporary Access Pass:** <inject key="AzureAdUserPassword"></inject>
+   - **Email/Username:** <inject key="AzureAdUserEmail" enableCopy="true"/>
+   - **Temporary Access Pass:** <inject key="AzureAdUserPassword" enableCopy="true"/>
 
 3. Confirm that the **New Foundry** toggle is on.
 
-4. In the project selector, confirm that your project <inject key="FoundryProjectName"></inject> is selected.
+4. In the project selector, confirm that your project <inject key="FoundryProjectName" enableCopy="true"/> is selected.
 
 5. In the top menu, select **Build (1)**, and then select **Agents (2)**.
 

@@ -29,8 +29,8 @@ In this lab, you will load Zava data into Microsoft Fabric, review the ontology,
 
 2. Sign in with the following credentials if you are asked:
 
-   - **Email/Username:** <inject key="AzureAdUserEmail"></inject>
-   - **Temporary Access Pass:** <inject key="AzureAdUserPassword"></inject>
+   - **Email/Username:** <inject key="AzureAdUserEmail" enableCopy="true"/>
+   - **Temporary Access Pass:** <inject key="AzureAdUserPassword" enableCopy="true"/>
 
 3. In the left navigation, select **Workspaces (1)**, and then select **+ New workspace (2)**.
 
@@ -38,7 +38,7 @@ In this lab, you will load Zava data into Microsoft Fabric, review the ontology,
 
 5. Expand **Advanced**.
 
-6. Under the workspace type, select **Fabric (1)** or **Fabric capacity (1)**. In **Capacity**, select <inject key="FabricCapacityName"></inject> **(2)**.
+6. Under the workspace type, select **Fabric (1)** or **Fabric capacity (1)**. In **Capacity**, select <inject key="FabricCapacityName" enableCopy="true"/> **(2)**.
 
 7. Select **Apply**.
 
@@ -88,12 +88,12 @@ In this lab, you will load Zava data into Microsoft Fabric, review the ontology,
 
 2. Sign in with the following credentials if you are asked:
 
-   - **Email/Username:** <inject key="AzureAdUserEmail"></inject>
-   - **Temporary Access Pass:** <inject key="AzureAdUserPassword"></inject>
+   - **Email/Username:** <inject key="AzureAdUserEmail" enableCopy="true"/>
+   - **Temporary Access Pass:** <inject key="AzureAdUserPassword" enableCopy="true"/>
 
 3. Confirm that the **New Foundry** toggle is on.
 
-4. In the project selector, confirm that your project <inject key="FoundryProjectName"></inject> is selected.
+4. In the project selector, confirm that your project <inject key="FoundryProjectName" enableCopy="true"/> is selected.
 
 5. In the top menu, select **Build (1)**, and then select **Agents (2)**.
 
