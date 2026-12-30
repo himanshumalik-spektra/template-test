@@ -1,0 +1,48 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "azureUserName": {
+      "value": "GET-AZUSER-UPN"
+    },
+    "DeploymentID": {
+      "value": "GET-DEPLOYMENT-ID"
+    },
+    "ODLID": {
+      "value": "GET-ODL-ID"
+    },
+    "fabricSku": {
+      "value": "F4"
+    },
+    "searchSku": {
+      "value": "basic"
+    },
+    "chatModelName": {
+      "value": "gpt-5.4"
+    },
+    "chatModelVersion": {
+      "value": "2026-03-05"
+    },
+    "chatModelCapacity": {
+      "value": 50
+    },
+    "embeddingModelCapacity": {
+      "value": 30
+    },
+    "adminUsername": {
+      "value": "demouser"
+    },
+    "adminPassword": {
+      "value": "GEN-PASSWORD"
+    },
+    "trainerUserName": {
+      "value": "instructor"
+    },
+    "trainerUserPassword": {
+      "value": "GEN-PASSWORD"
+    },
+    "hostingUrl": {
+      "value": "https://raw.githubusercontent.com/himanshumalik-spektra/template-test/microsoft-iq-zava-lab/microsoft-iq-zava"
+    }
+  }
+}
