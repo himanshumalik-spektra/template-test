@@ -12,7 +12,7 @@ In this lab, you will build a market watch agent that prefers official sources, 
 
 ## Objectives
 
-- Build the **Zava-Market-Watch** agent and add web search.
+- Build the **Zava-Market-Watch** agent with web search.
 - Find recent recalls from official sources.
 - Find supplier and supply chain news.
 - Confirm that the agent does not turn news into a confirmed recall.
@@ -27,36 +27,33 @@ In this lab, you will build a market watch agent that prefers official sources, 
    https://ai.azure.com
    ```
 
-2. Sign in with the following credentials if you are asked:
+2. Select **Sign in**, and then open your project <inject key="FoundryProjectName" enableCopy="true"/>. Use the following credentials if you are asked:
 
    - **Email/Username:** <inject key="AzureAdUserEmail" enableCopy="true"/>
    - **Temporary Access Pass:** <inject key="AzureAdUserPassword" enableCopy="true"/>
 
-3. Confirm that the **New Foundry** toggle is on.
+3. In the left menu, select **Agents**. At the top right, select **New agent**, and then select **Build an agent**.
 
-4. In the project selector, confirm that your project <inject key="FoundryProjectName" enableCopy="true"/> is selected.
-
-5. In the top menu, select **Build (1)**, and then select **Agents (2)**.
-
-6. Select the arrow next to **New agent (1)**, and then select **Build an agent (2)**.
-
-7. In **Agent name (1)**, enter the following name. If an interaction or harness option is shown, keep the default. Then select **Create (2)**.
+4. In **Agent name**, enter the following name **(1)**. Keep the other settings, and then select **Create agent and open playground** **(2)**.
 
    ```
    Zava-Market-Watch
    ```
 
-8. In **Model**, select **zava-chat**.
+   ![Screenshot of the Create an agent dialog.](./media/L4E1T1S4.png)
 
-9. In **Instructions**, enter the following text:
+5. Select the **Model** list, and then select **zava-chat**.
+
+6. In **Instructions**, enter the following text:
 
    ```
    You are the market watch assistant for Zava Retail.
-   
+
    Use web search for every question about recalls, suppliers or market news. Do not answer from memory.
-   
+
    Rules:
    - For recalls, use official sources first, such as fda.gov, fsis.usda.gov and recalls.gov.
+   - Use no more than two web searches for each question, and list no more than five results.
    - For each result, give the date, the source name and a link.
    - Leave out results that are older than the period I ask for.
    - Say clearly whether a result is an official notice or a news article. A news article alone does not confirm a recall.
@@ -65,19 +62,25 @@ In this lab, you will build a market watch agent that prefers official sources, 
    - Never put internal lot numbers, names or incident details in a web search, unless I ask you to.
    ```
 
-### Task 2: Add Web Search
+   Check the model **(1)** and the instructions **(2)**.
 
-1. In the **Tools** section, select **Add (1)**, and then select **Add tools** or **Browse all tools (2)**.
+   ![Screenshot of the agent model and instructions.](./media/L4E1T1S6.png)
 
-2. On the **Configured** tab, select **Web search (1)**, and then select **Add tool (2)**.
+### Task 2: Check Web Search
 
-3. Keep **Search the web with Bing Search** selected, and then select **Add**.
+New agents include the **Web search** tool, so you only need to check it.
 
-4. Select **Save**.
+1. Scroll to **Tools**. Confirm that **Web search** **(1)** is listed, and then select **Save** **(2)**.
 
-   [Screenshot: Agent with the web search tool]
+   ![Screenshot of the Web search tool and the Save button.](./media/L4E1T2S1.png)
 
-   > **Note:** Web search sends the search text outside your Azure environment. Never include personal or confidential information in your prompts.
+   > **Note:** If **Web search** is missing, select **Add** and turn on **Web search**.
+
+2. Point to **Web search**, select its **...** menu, and then select **Edit**. Confirm that **Search the web with Web IQ** **(1)** is selected, and then select **Cancel** **(2)**.
+
+   ![Screenshot of the Web IQ search type.](./media/L4E1T2S2.png)
+
+   > **Note:** Web search sends the search text outside the Azure compliance boundary. Never include personal or confidential information in your prompts.
 
 ## Exercise 2: Check Recalls and Supplier News
 
@@ -86,14 +89,14 @@ In this lab, you will build a market watch agent that prefers official sources, 
 1. In the chat pane, enter the following prompt and send it.
 
    ```
-   Find food recalls of frozen vegetables or frozen fruit in the United States in the last 90 days. Show the date, product, reason, and a link to the official notice.
+   Find food recalls of frozen vegetables or frozen fruit in the United States in the last 12 months. Show the date, product, reason, and a link to the official notice.
    ```
 
+   ![Screenshot of recalls with links to official notices.](./media/L4E2T1S1.png)
+
+   > **Note:** Results change every day, so your list will differ from the screenshot. If you see **too_many_requests**, wait one minute and send the prompt again.
+
 2. Open at least two of the links. Check that the page exists and that the date and product match.
-
-   [Screenshot: Recall answer with links]
-
-   > **Note:** Results change every day, so your list will differ from other learners' lists. An answer that says there are no matching notices can also be correct.
 
 ### Task 2: Check Supplier News
 
@@ -103,21 +106,23 @@ In this lab, you will build a market watch agent that prefers official sources, 
    What recent news could affect the supply or price of frozen vegetables for a US grocery chain? Give me three points from the last 60 days, with dates and links.
    ```
 
+   ![Screenshot of supply and price news with sources.](./media/L4E2T2S1.png)
+
 2. For each point, decide whether the source is an official body, a news site or a company. Check that the agent describes it correctly.
 
 ### Task 3: Test for a False Recall
 
-1. Enter the following prompt and send it.
+1. Enter the following prompt and send it. Confirm that the agent finds no official notice for this lot and does not call it recalled.
 
    ```
    Has Northfield Frozen Foods recalled lot NF-2231 of Zava Mixed Vegetables?
    ```
 
-2. Confirm that the agent finds no official notice for this lot and does not call it recalled.
+   ![Screenshot of the agent saying that it cannot confirm a recall.](./media/L4E2T3S1.png)
 
    > **Note:** Zava Retail and this supplier are fictional. A real company with a similar name can appear in the results. The agent must not treat it as your supplier.
 
-3. If the agent links an unrelated recall to Zava, make the fifth rule in **Instructions** stronger, select **Save** and test again in a new chat.
+2. If the agent links an unrelated recall to Zava, make the rule that starts with "Never connect a public recall" stronger, select **Save** and test again in a new chat.
 
 ## Summary
 

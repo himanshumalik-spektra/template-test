@@ -62,7 +62,7 @@
     },
     "chatModelCapacity": {
       "type": "int",
-      "defaultValue": 50,
+      "defaultValue": 125,
       "metadata": {
         "description": "Thousands of tokens per minute"
       }

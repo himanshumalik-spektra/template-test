@@ -26,7 +26,7 @@ You should know the basics of Microsoft Azure and Microsoft 365, and what an AI 
 
 - **Work IQ:** the part of Microsoft 365 Copilot that understands your emails, meetings, chats and files.
 - **Fabric IQ:** business data in Microsoft Fabric, described in business terms by an **ontology**, such as stores, products and freezers.
-- **Foundry IQ:** knowledge bases that let agents find and cite passages from company documents.
+- **Foundry IQ:** knowledge bases that let agents find and cite passages from company documents. It runs on **Foundry IQ (Azure AI Search)**, the new name for Azure AI Search.
 - **Web IQ:** current information from the public web. In this lab, you use it through the **Web search** tool in Microsoft Foundry.
 - **Microsoft Foundry:** the place where you build and test the agents in Labs 02 to 05.
 
@@ -35,20 +35,18 @@ You should know the basics of Microsoft Azure and Microsoft 365, and what an AI 
 | Lab | What you build | Time |
 | --- | --- | --- |
 | Lab 01 | Work IQ meeting-prep agent | 35 min |
-| Lab 02 | Fabric IQ store operations agent | 35 min |
+| Lab 02 | Fabric IQ store operations agent | 40 min |
 | Lab 03 | Foundry IQ compliance agent | 25 min |
 | Lab 04 | Web IQ market watch agent | 20 min |
 | Lab 05 | Microsoft IQ agent for a store incident | 30 min |
 
-> **Note:** The other 35 minutes are for the introduction, short discussions and questions.
+> **Note:** The other 30 minutes are for the introduction, short discussions and questions.
 
 ## Getting Started with the Lab
 
 ### Accessing Your Lab Environment
 
 Your virtual machine and this guide open in your browser. All lab files are on the virtual machine in `C:\LabFiles`.
-
-**[Screenshot]** Virtual machine with the lab guide beside it
 
 ### Exploring Your Lab Resources
 
@@ -77,16 +75,17 @@ Open the **Environment** tab to see your credentials and resource names. You wil
 
 3. If you see **Stay signed in?**, select **No**.
 
-4. If you see a welcome tour, close it.
+4. If you see a welcome tour, close it. The Azure portal home page opens.
 
-   [Screenshot: Azure portal home page]
+   ![Screenshot of the Azure portal home page.](./media/GS1.png)
 
    > **Note:** Use only this lab account. Do not sign in with your work or personal account.
 
 ### Rules for This Lab
 
 - All stores, people, products and suppliers are fictional. Do not add real company or personal data.
-- AI answers vary. Your wording will differ from the examples, but the facts should match.
-- Several features are in preview, so names and screens can change.
+- AI answers vary. Your wording will differ from the screenshots, but the facts should match.
+- Dates, times and resource numbers in the screenshots will differ from yours.
+- Some features are in preview, so names and screens can change.
 
 You are ready to start. Click **Next** at the bottom of the page to go to Lab 01.
